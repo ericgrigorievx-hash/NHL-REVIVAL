@@ -1,5 +1,5 @@
 {
- "_note": "All★Star (акция «Переезд из ICE Cards»). Заглушки: first_name, league, club, club_ru, number, position, stats, image (assets/cards/<id>.png). Импорт идемпотентный при старте бота; id не менять.",
+ "_note": "All★Star (акция «Переезд из ICE Cards»), составы Матча звезд КХЛ 2026. Проверить: позиции и клубы (TODO — Сероух, Вязовой, Точилкин), статы (сейчас = OVR), image (фото игрока). Импорт идемпотентный при старте бота; id не менять.",
  "cards": [
   {
    "id": "allstar:RUS_RADULOV",
@@ -7,13 +7,13 @@
    "team_title": "RUS Stars",
    "background": "серый",
    "name_ru": "Радулов",
-   "first_name": "TODO",
+   "first_name": "ALEXANDER",
    "last_name": "RADULOV",
    "league": "KHL",
-   "club": "TODO",
-   "club_ru": "TODO",
+   "club": "LOKOMOTIV",
+   "club_ru": "Локомотив",
    "number": null,
-   "position": "C",
+   "position": "RW",
    "base_ovr": 81,
    "stats": {
     "SKT": 81,
@@ -23,7 +23,8 @@
     "DEF": 81,
     "PHY": 81
    },
-   "image": null
+   "image": null,
+   "first_name_ru": "Александр"
   },
   {
    "id": "allstar:RUS_SHARIPZYANOV",
@@ -31,13 +32,13 @@
    "team_title": "RUS Stars",
    "background": "серый",
    "name_ru": "Шарипзянов",
-   "first_name": "TODO",
+   "first_name": "DAMIR",
    "last_name": "SHARIPZYANOV",
    "league": "KHL",
-   "club": "TODO",
-   "club_ru": "TODO",
+   "club": "AVANGARD",
+   "club_ru": "Авангард",
    "number": null,
-   "position": "C",
+   "position": "LD",
    "base_ovr": 80,
    "stats": {
     "SKT": 80,
@@ -47,7 +48,8 @@
     "DEF": 80,
     "PHY": 80
    },
-   "image": null
+   "image": null,
+   "first_name_ru": "Дамир"
   },
   {
    "id": "allstar:RUS_SEROUKH",
@@ -55,7 +57,7 @@
    "team_title": "RUS Stars",
    "background": "серый",
    "name_ru": "Сероух",
-   "first_name": "TODO",
+   "first_name": "DANIIL",
    "last_name": "SEROUKH",
    "league": "KHL",
    "club": "TODO",
@@ -71,19 +73,20 @@
     "DEF": 79,
     "PHY": 79
    },
-   "image": null
+   "image": null,
+   "first_name_ru": "Даниил"
   },
   {
-   "id": "allstar:WORLD_ENNES",
+   "id": "allstar:WORLD_ENAS",
    "team": "world",
    "team_title": "World Stars",
    "background": "графитово-чёрный",
-   "name_ru": "Энэс",
-   "first_name": "TODO",
-   "last_name": "ENNES",
+   "name_ru": "Энас",
+   "first_name": "SAM",
+   "last_name": "ENAS",
    "league": "KHL",
-   "club": "TODO",
-   "club_ru": "TODO",
+   "club": "DINAMO MINSK",
+   "club_ru": "Динамо Минск",
    "number": null,
    "position": "C",
    "base_ovr": 81,
@@ -95,7 +98,8 @@
     "DEF": 81,
     "PHY": 81
    },
-   "image": null
+   "image": null,
+   "first_name_ru": "Сэм"
   },
   {
    "id": "allstar:WORLD_MILLER",
@@ -103,13 +107,13 @@
    "team_title": "World Stars",
    "background": "графитово-чёрный",
    "name_ru": "Миллер",
-   "first_name": "TODO",
+   "first_name": "MITCHELL",
    "last_name": "MILLER",
    "league": "KHL",
-   "club": "TODO",
-   "club_ru": "TODO",
+   "club": "AK BARS",
+   "club_ru": "Ак Барс",
    "number": null,
-   "position": "C",
+   "position": "RD",
    "base_ovr": 80,
    "stats": {
     "SKT": 80,
@@ -119,7 +123,8 @@
     "DEF": 80,
     "PHY": 80
    },
-   "image": null
+   "image": null,
+   "first_name_ru": "Митчелл"
   },
   {
    "id": "allstar:WORLD_FUCALE",
@@ -127,13 +132,13 @@
    "team_title": "World Stars",
    "background": "графитово-чёрный",
    "name_ru": "Фукале",
-   "first_name": "TODO",
+   "first_name": "ZACH",
    "last_name": "FUCALE",
    "league": "KHL",
-   "club": "TODO",
-   "club_ru": "TODO",
+   "club": "DINAMO MINSK",
+   "club_ru": "Динамо Минск",
    "number": null,
-   "position": "C",
+   "position": "G",
    "base_ovr": 79,
    "stats": {
     "SKT": 79,
@@ -143,7 +148,8 @@
     "DEF": 79,
     "PHY": 79
    },
-   "image": null
+   "image": null,
+   "first_name_ru": "Зак"
   },
   {
    "id": "allstar:URAL_VYAZOVOY",
@@ -151,13 +157,13 @@
    "team_title": "Ural Stars",
    "background": "медный",
    "name_ru": "Вязовой",
-   "first_name": "TODO",
+   "first_name": "SEMYON",
    "last_name": "VYAZOVOY",
    "league": "KHL",
    "club": "TODO",
    "club_ru": "TODO",
    "number": null,
-   "position": "C",
+   "position": "G",
    "base_ovr": 78,
    "stats": {
     "SKT": 78,
@@ -167,7 +173,8 @@
     "DEF": 78,
     "PHY": 78
    },
-   "image": null
+   "image": null,
+   "first_name_ru": "Семён"
   },
   {
    "id": "allstar:URAL_ZHAROVSKY",
@@ -175,13 +182,13 @@
    "team_title": "Ural Stars",
    "background": "медный",
    "name_ru": "Жаровский",
-   "first_name": "TODO",
+   "first_name": "ALEXANDER",
    "last_name": "ZHAROVSKY",
    "league": "KHL",
-   "club": "TODO",
-   "club_ru": "TODO",
+   "club": "SALAVAT YULAEV",
+   "club_ru": "Салават Юлаев",
    "number": null,
-   "position": "C",
+   "position": "RW",
    "base_ovr": 78,
    "stats": {
     "SKT": 78,
@@ -191,7 +198,8 @@
     "DEF": 78,
     "PHY": 78
    },
-   "image": null
+   "image": null,
+   "first_name_ru": "Александр"
   },
   {
    "id": "allstar:URAL_DRONOV",
@@ -199,13 +207,13 @@
    "team_title": "Ural Stars",
    "background": "медный",
    "name_ru": "Дронов",
-   "first_name": "TODO",
+   "first_name": "GRIGORY",
    "last_name": "DRONOV",
    "league": "KHL",
-   "club": "TODO",
-   "club_ru": "TODO",
+   "club": "TRAKTOR",
+   "club_ru": "Трактор",
    "number": null,
-   "position": "C",
+   "position": "LD",
    "base_ovr": 76,
    "stats": {
     "SKT": 76,
@@ -215,7 +223,8 @@
     "DEF": 76,
     "PHY": 76
    },
-   "image": null
+   "image": null,
+   "first_name_ru": "Григорий"
   },
   {
    "id": "allstar:U23_SURIN",
@@ -223,11 +232,11 @@
    "team_title": "U23 Stars",
    "background": "малахитовый",
    "name_ru": "Сурин",
-   "first_name": "TODO",
+   "first_name": "EGOR",
    "last_name": "SURIN",
    "league": "KHL",
-   "club": "TODO",
-   "club_ru": "TODO",
+   "club": "LOKOMOTIV",
+   "club_ru": "Локомотив",
    "number": null,
    "position": "C",
    "base_ovr": 77,
@@ -239,7 +248,8 @@
     "DEF": 77,
     "PHY": 77
    },
-   "image": null
+   "image": null,
+   "first_name_ru": "Егор"
   },
   {
    "id": "allstar:U23_TOCHILKIN",
@@ -247,13 +257,13 @@
    "team_title": "U23 Stars",
    "background": "малахитовый",
    "name_ru": "Точилкин",
-   "first_name": "TODO",
+   "first_name": "GERMAN",
    "last_name": "TOCHILKIN",
    "league": "KHL",
    "club": "TODO",
    "club_ru": "TODO",
    "number": null,
-   "position": "C",
+   "position": "LW",
    "base_ovr": 75,
    "stats": {
     "SKT": 75,
@@ -263,7 +273,8 @@
     "DEF": 75,
     "PHY": 75
    },
-   "image": null
+   "image": null,
+   "first_name_ru": "Герман"
   },
   {
    "id": "allstar:U23_IVANOV",
@@ -271,13 +282,13 @@
    "team_title": "U23 Stars",
    "background": "малахитовый",
    "name_ru": "Иванов",
-   "first_name": "TODO",
+   "first_name": "SERGEI",
    "last_name": "IVANOV",
    "league": "KHL",
-   "club": "TODO",
-   "club_ru": "TODO",
+   "club": "SKA",
+   "club_ru": "СКА",
    "number": null,
-   "position": "C",
+   "position": "G",
    "base_ovr": 75,
    "stats": {
     "SKT": 75,
@@ -287,7 +298,8 @@
     "DEF": 75,
     "PHY": 75
    },
-   "image": null
+   "image": null,
+   "first_name_ru": "Сергей"
   }
  ]
 }
