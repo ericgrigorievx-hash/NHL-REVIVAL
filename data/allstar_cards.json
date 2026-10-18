@@ -1,5 +1,5 @@
 {
- "_note": "All★Star (акция «Переезд из ICE Cards»), составы Матча звезд КХЛ 2026. Статы по стилю: у полевых среднее ≈ OVR, у вратарей ≈ OVR−3 (как в каталоге). image — фото игрока. Импорт идемпотентный при старте бота; id не менять после выката.",
+ "_note": "All★Star (акция «Переезд из ICE Cards»), составы Матча звезд КХЛ 2026. Статы по стилю: у полевых среднее ≈ OVR, у вратарей ≈ OVR−3 (как в каталоге). image — вырезанное фото; карты 6 уровней рендерит scripts/render_season_cards.cjs (COLLECTIONS=allstar) и импортирует build_season_cards.py --from-png. Импорт идемпотентный при старте бота; id не менять после выката.",
  "cards": [
   {
    "id": "allstar:RUS_RADULOV",
@@ -23,7 +23,7 @@
     "DEF": 74,
     "PHY": 82
    },
-   "image": null,
+   "image": "data/special_photos/allstar/RUS_RADULOV.png",
    "first_name_ru": "Александр"
   },
   {
@@ -48,7 +48,7 @@
     "DEF": 80,
     "PHY": 80
    },
-   "image": null,
+   "image": "data/special_photos/allstar/RUS_SHARIPZYANOV.png",
    "first_name_ru": "Дамир"
   },
   {
@@ -73,7 +73,7 @@
     "DEF": 74,
     "PHY": 79
    },
-   "image": null,
+   "image": "data/special_photos/allstar/RUS_SEROUKH.png",
    "first_name_ru": "Даниил"
   },
   {
@@ -98,7 +98,7 @@
     "DEF": 74,
     "PHY": 76
    },
-   "image": null,
+   "image": "data/special_photos/allstar/WORLD_ANAS.png",
    "first_name_ru": "Сэм"
   },
   {
@@ -123,7 +123,7 @@
     "DEF": 84,
     "PHY": 85
    },
-   "image": null,
+   "image": "data/special_photos/allstar/WORLD_MILLER.png",
    "first_name_ru": "Митчелл"
   },
   {
@@ -148,7 +148,7 @@
     "DEF": 88,
     "PHY": 82
    },
-   "image": null,
+   "image": "data/special_photos/allstar/WORLD_FUCALE.png",
    "first_name_ru": "Зак"
   },
   {
@@ -173,7 +173,7 @@
     "DEF": 87,
     "PHY": 81
    },
-   "image": null,
+   "image": "data/special_photos/allstar/URAL_VYAZOVOY.png",
    "first_name_ru": "Семён"
   },
   {
@@ -198,7 +198,7 @@
     "DEF": 70,
     "PHY": 79
    },
-   "image": null,
+   "image": "data/special_photos/allstar/URAL_ZHAROVSKY.png",
    "first_name_ru": "Александр"
   },
   {
@@ -223,7 +223,7 @@
     "DEF": 81,
     "PHY": 83
    },
-   "image": null,
+   "image": "data/special_photos/allstar/URAL_DRONOV.png",
    "first_name_ru": "Григорий"
   },
   {
@@ -248,7 +248,7 @@
     "DEF": 75,
     "PHY": 77
    },
-   "image": null,
+   "image": "data/special_photos/allstar/U23_SURIN.png",
    "first_name_ru": "Егор"
   },
   {
@@ -273,7 +273,7 @@
     "DEF": 70,
     "PHY": 74
    },
-   "image": null,
+   "image": "data/special_photos/allstar/U23_TOCHILKIN.png",
    "first_name_ru": "Герман"
   },
   {
@@ -298,7 +298,7 @@
     "DEF": 84,
     "PHY": 78
    },
-   "image": null,
+   "image": "data/special_photos/allstar/U23_IVANOV.png",
    "first_name_ru": "Сергей"
   }
  ]

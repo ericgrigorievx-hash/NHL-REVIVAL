@@ -1,6 +1,7 @@
 // Render special collections with the Hockey Card Studio renderer and themes from card_themes.js.
 //   node scripts/render_season_cards.cjs <studio dist> <photo dir> [<photo dir> ...] <out dir>
-// COLLECTIONS=first_ice,nhl_make,cap_hit (default: all three). Output: <id>__L<level>.png;
+// COLLECTIONS=first_ice,nhl_make,cap_hit (default: all three); allstar renders data/allstar_cards.json
+// with the All★Star template (card-studio/dist/allstar.js, one sky per team). Output: <id>__L<level>.png;
 // import with: python scripts/build_season_cards.py --from-png <out dir>
 const fs = require('node:fs');
 const path = require('node:path');
@@ -23,7 +24,7 @@ const renderer = source
   .slice(0, source.indexOf('\nfunction render(){'))
   .replace("roundRect(ctx,-160,-39,320,78,12,'#f3efff');drawText(ctx,'CREATED BY PLAYER',0,12,23,'#2b185c',280,",
     `roundRect(ctx,-200,-39,400,78,12,'#f3efff');drawText(ctx,MAKER,0,12,23,'#2b185c',360,`);
-const ctx = vm.createContext({console});
+const ctx = vm.createContext({console, URLSearchParams, location: {search: ''}});
 vm.runInContext('var MAKER = "CREATED BY PLAYER";\n' + renderer + '\nthis.state=state;', ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname, 'card_themes.js'), 'utf8'), ctx);
 
@@ -38,18 +39,25 @@ function findPhoto(key) {
 
 (async () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(root, 'data/catalog.json'), 'utf8'));
+  const cards = catalog.cards.filter(c => wanted.includes(c.collection));
+  if (wanted.includes('allstar')) {
+    vm.runInContext(fs.readFileSync(path.join(studio, 'allstar.js'), 'utf8'), ctx);
+    const seed = JSON.parse(fs.readFileSync(path.join(root, 'data/allstar_cards.json'), 'utf8'));
+    for (const c of seed.cards) cards.push({...c, collection: 'allstar'});
+  }
   fs.mkdirSync(out, {recursive: true});
-  for (const card of catalog.cards.filter(c => wanted.includes(c.collection))) {
+  for (const card of cards) {
     const key = card.photo_key !== undefined ? card.photo_key : card.id.split(':')[1];
     const photo = findPhoto(key);
     const codes = ['SKT', 'SHT', 'PAS', 'HND', 'DEF', 'PHY'];
     const stats = codes.map(k => card.stats[k]);
     Object.assign(ctx.state, {
-      collection: THEME[card.collection], firstName: card.first_name, lastName: card.last_name,
+      collection: card.collection === 'allstar' ? 'as_' + card.id.split(':')[1].split('_')[0].toLowerCase() : THEME[card.collection],
+      firstName: card.first_name, lastName: card.last_name,
       league: card.league, position: card.position, number: card.number ?? '',
       club: card.club.replaceAll('_', ' '), baseOvr: card.base_ovr, stats: [...stats],
       goalieStats: [...stats], accent: card.collection === 'cap_hit' ? '#f3c95d' : '#0b0b0c',
-      zoom: 100, offsetX: 0, offsetY: 0, level: 0, photo: photo ? await loadImage(photo) : null,
+      zoom: card.collection === 'allstar' ? 74 : 100, offsetX: 0, offsetY: 0, level: 0, photo: photo ? await loadImage(photo) : null,
       statCodes: codes,
     });
     const maker = JSON.stringify(card.maker || 'CREATED BY PLAYER');
