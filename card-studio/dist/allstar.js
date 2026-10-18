@@ -1,8 +1,9 @@
 'use strict';
 /* ALL★STAR: the series of the promotion «Переезд из ICE Cards», four teams of the KHL All-Star Game
-   2026. Each team has its own night: a dark sky with stars and a soft light at the top, the outline
-   lettering ALL★STAR and a range of faceted peaks behind the player (as on the approved
-   backgrounds): RUS Stars grey, World Stars graphite black, Ural Stars copper, U23 Stars malachite. */
+   2026. The background is the approved art of each team (assets/allstar_<team>.jpg: night sky,
+   stars, the outline lettering ALL★STAR, a range of peaks): RUS Stars grey, World Stars graphite
+   black, Ural Stars copper, U23 Stars malachite. Without the image (not loaded yet) a drawn
+   stand-in of the same scene is used. */
 const AS_TEAMS={
   as_rus:{team:'RUS STARS',sky:['#62666c','#43474d'],glow:'#ffffff2e',peaks:['#f4f6f8','#c9cdd2','#9a9ea4','#6d7178'],line:'#ffffff',band:'#2c2f34',stats:'#36393f',muted:'#d5d9de'},
   as_world:{team:'WORLD STARS',sky:['#1d2025','#0b0c0f'],glow:'#ffffff24',peaks:['#e9ecf0','#a7adb4','#5d636b','#2b2f35'],line:'#e9ecf0',band:'#0b0c0f',stats:'#14161a',muted:'#b9bec5'},
@@ -13,6 +14,9 @@ for(const [code,t] of Object.entries(AS_TEAMS)){
   collections[code]={name:`All★Star · ${t.team.replace(' STARS',' Stars')}`,fileTag:'AllStar',label:'ALL STAR',issue:t.team,eyebrow:`ALL★STAR · ${t.team}`,title:'Звезда переезда.',hint:'Карты акции «Переезд из ICE Cards»: ночное небо, звёзды, горы и контурная надпись ALL★STAR в цвете команды.',surfaceA:t.sky[0],surfaceB:t.sky[1],ink:'#ffffff',muted:t.muted,band:t.band,plate:'#00000000',stats:t.stats,statInk:'#ffffff',dark:true,accentA:t.peaks[0],accentB:t.peaks[1],numInk:'#ffffff00'};
 }
 const asTeam=()=>AS_TEAMS[state.collection]||AS_TEAMS.as_rus;
+// Background images per collection; the studio loads them here, the render script fills it itself.
+var AS_BG=typeof AS_BG==='object'&&AS_BG?AS_BG:{};
+if(typeof Image==='function'){for(const code of Object.keys(AS_TEAMS)){const img=new Image();img.onload=()=>{AS_BG[code]=img;if(typeof render==='function'&&String(state.collection)===code)render();};img.src=`assets/allstar_${code.slice(3)}.jpg`;}}
 function asRand(seed){let s=seed>>>0;return()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};}
 function asStar(ctx,cx,cy,r){ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.42:r;ctx.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);}ctx.closePath();}
 // One range of faceted peaks: every peak is two triangles, the lit face and the shaded one.
@@ -24,7 +28,8 @@ function asRange(ctx,seed,base,amp,step,lit,shade,tall){
     ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(left,bot);ctx.lineTo(px+(r()-.5)*step*.25,bot+30);ctx.closePath();ctx.fill();}
 }
 function drawAsMotif(ctx){
-  const t=asTeam();
+  const t=asTeam();const bg=AS_BG[state.collection];
+  if(bg){ctx.drawImage(bg,0,0,900,1260);const fog=ctx.createLinearGradient(0,700,0,860);fog.addColorStop(0,t.band+'00');fog.addColorStop(1,t.band);ctx.fillStyle=fog;ctx.fillRect(0,700,900,160);return;}
   const sky=ctx.createLinearGradient(0,0,0,860);sky.addColorStop(0,t.sky[0]);sky.addColorStop(1,t.sky[1]);ctx.fillStyle=sky;ctx.fillRect(0,0,900,1260);
   const glow=ctx.createRadialGradient(560,40,10,560,40,420);glow.addColorStop(0,t.glow);glow.addColorStop(1,'#ffffff00');ctx.fillStyle=glow;ctx.fillRect(0,0,900,600);
   const r=asRand(2026);ctx.fillStyle='#ffffff';

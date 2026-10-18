@@ -41,6 +41,10 @@ function findPhoto(key) {
   const catalog = JSON.parse(fs.readFileSync(path.join(root, 'data/catalog.json'), 'utf8'));
   const cards = catalog.cards.filter(c => wanted.includes(c.collection));
   if (wanted.includes('allstar')) {
+    ctx.AS_BG = {};
+    for (const team of ['rus', 'world', 'ural', 'u23']) {
+      ctx.AS_BG['as_' + team] = await loadImage(path.join(studio, `assets/allstar_${team}.jpg`));
+    }
     vm.runInContext(fs.readFileSync(path.join(studio, 'allstar.js'), 'utf8'), ctx);
     const seed = JSON.parse(fs.readFileSync(path.join(root, 'data/allstar_cards.json'), 'utf8'));
     for (const c of seed.cards) cards.push({...c, collection: 'allstar'});
