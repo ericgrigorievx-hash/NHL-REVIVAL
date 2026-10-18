@@ -32,7 +32,9 @@ def test_week_runs_from_noon_of_day_one_to_the_end_of_day_seven():
 
 def test_post_lists_every_day_with_premium_emoji_and_waits_for_noon():
     post = next(p for p in announce.POSTS if p.code == "gift_week")
-    assert post is announce.POSTS[-1]  # timed posts go last
+    # timed posts go last, in time order: run() sends the posts one by one and waits for each
+    timed = announce.POSTS[announce.POSTS.index(post) :]
+    assert all(p.at for p in timed) and [p.at for p in timed] == sorted(p.at for p in timed)
     assert post.at == economy.GIFT_WEEK_START
     text = announce.gift_week_text()
     assert text.count("<tg-emoji") == 1 + len(economy.GIFT_WEEK)
