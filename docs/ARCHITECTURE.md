@@ -193,3 +193,16 @@ the ratings and «Ещё…». The sections (`play_more`, `tasks_menu`, `more_me
 every other screen; their callbacks did not change. `game/nextstep.hint` picks the one line
 «Сейчас: …» of the menu (empty slot → card to choose → daily gift → daily quests → a match); it only
 reads.
+
+## All★Star «Переезд из ICE Cards»
+
+`game/allstar.py` holds the rules; `bot/allstar.py` the texts, buttons, notices and `AllstarSync`
+(every minute: expire claims after 48 h, offer the card to accepted claims once the player has
+5 rewarded ranked matches, a digest of new claims to moderators every 10 minutes);
+`bot/handlers/allstar.py` the screens and the moderators' commands. Tables `allstar_claims` and
+`allstar_log` (migration 0028). A claim leaves `pending` only through one
+`UPDATE ... WHERE status = 'pending'`, so two moderators cannot decide it twice; the reward is
+`grant_once("allstar:<claim id>")` plus `add_card` (or `change_coins` with the same key). Player
+messages go through the notices outbox (`as_*` kinds, `notifier.send_notices`). The series lives in
+`data/allstar_cards.json` (`allstar.sync_cards` on start), collection `allstar` is in
+`TRADE_LOCKED_COLLECTIONS` and never `in_packs`.

@@ -837,3 +837,53 @@ class Notice(Base):
     payload: Mapped[dict[str, Any]] = mapped_column(default=dict)
     created_at: Mapped[datetime] = _now()
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class AllstarClaim(Base):
+    """All★Star «Переезд из ICE»: a player says he gave an ICE Cards card to our ICE account.
+
+    status: pending -> accepted | rejected | expired (only from pending, by one atomic UPDATE).
+    reward: none -> waiting (fewer than ALLSTAR_MIN_MATCHES matches) -> offered -> granted.
+    The number shown to players is AS-<id, 4 digits>.
+    """
+
+    __tablename__ = "allstar_claims"
+    __table_args__ = (
+        CheckConstraint("rarity IN ('legendary','chromatic','top')", name="allstar_rarity"),
+        CheckConstraint(
+            "status IN ('pending','accepted','rejected','expired')", name="allstar_status"
+        ),
+        CheckConstraint("reward IN ('none','waiting','offered','granted')", name="allstar_reward"),
+        Index("ix_allstar_claims_user", "user_id", "status"),
+        Index("ix_allstar_claims_status", "status", "created_at"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    rarity: Mapped[str] = mapped_column(String(16))
+    ice_card: Mapped[str] = mapped_column(String(64))
+    ice_ovr: Mapped[int] = mapped_column(SmallInteger)
+    status: Mapped[str] = mapped_column(String(12), default="pending", server_default="pending")
+    reason: Mapped[str | None] = mapped_column(String(200))
+    decided_by: Mapped[int | None] = mapped_column(BigInteger)  # moderator's Telegram id
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reward: Mapped[str] = mapped_column(String(12), default="none", server_default="none")
+    # what was given: an All★Star template id or the fallback coins
+    granted_template_id: Mapped[str | None] = mapped_column(String(96))
+    granted_coins: Mapped[int | None] = mapped_column(Integer)
+    notified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # moderators
+    created_at: Mapped[datetime] = _now()
+
+
+class AllstarLog(Base):
+    """Who did what with an All★Star claim, and when (moderators, the player, the system)."""
+
+    __tablename__ = "allstar_log"
+    __table_args__ = (Index("ix_allstar_log_claim", "claim_id"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    claim_id: Mapped[int] = mapped_column(ForeignKey("allstar_claims.id", ondelete="CASCADE"))
+    actor_tg: Mapped[int | None] = mapped_column(BigInteger)  # None = the bot itself
+    action: Mapped[str] = mapped_column(String(24))
+    note: Mapped[str | None] = mapped_column(String(200))
+    created_at: Mapped[datetime] = _now()

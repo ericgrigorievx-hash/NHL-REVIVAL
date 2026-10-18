@@ -325,9 +325,14 @@ async def _profile_text(sf, user: User) -> str:
         n_packs = sum(packs.left(p) for p in await packs.list_unopened(session, user.id))
         until = await plus.active_until(session, user.id, datetime.now(UTC))
         cups = await trophies.total(session, user.id)
+        from hockey_bot.bot.handlers.allstar import claim_lines
+
+        moves = await claim_lines(session, user.id)
     text = texts.profile_text(fresh, rank, n_cards, n_packs, cups)
     if until:
         text += f"\nFACEOFF+: активна до {texts._date(until)}"
+    if moves:
+        text += "\n\nAll★Star, заявки:\n" + "\n".join(f"• {line}" for line in moves[:3])
     return text
 
 

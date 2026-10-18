@@ -65,9 +65,13 @@ def _steampunk_btn(now) -> list:
 def _event_buttons(now) -> list:
     """Buttons of the events running now, the most important first: the chat event, the
     sold events (Salavat, Steampunk), Halloween, then the season NHL vs KHL event."""
-    from hockey_bot.game import community, halloween
+    from hockey_bot.game import allstar, community, halloween
 
     found = []
+    if allstar.is_active(now):
+        found.append(
+            _btn("All★Star: переезд из ICE", MenuCb(action="allstar"), "trophy", "success")
+        )
     if community.is_visible(now):
         found.append(
             _btn(

@@ -123,6 +123,9 @@ def build_dispatcher(
 
     dp.include_router(admin.build_giver_router())
     dp.include_router(admin.build_router(settings.admin_ids))
+    from hockey_bot.bot.handlers import allstar as allstar_handlers
+
+    dp.include_router(allstar_handlers.router.build())
     dp.include_router(legal.router.build())
     dp.include_router(halloween.router.build())
     dp.include_router(steampunk.router.build())

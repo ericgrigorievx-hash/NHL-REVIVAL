@@ -287,6 +287,11 @@ class TelegramNotifier:
         from hockey_bot.game import giveaways
 
         chat = user.tg_id
+        if kind.startswith("as_"):  # All★Star «Переезд из ICE»
+            from hockey_bot.bot import allstar as allstar_ui
+
+            await allstar_ui.send_notice(self.bot, session, user, kind, p)
+            return
         if kind == "t_report":  # the creator gets the result post, ready to forward
             top = []
             for row in p.get("top") or []:

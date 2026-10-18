@@ -260,6 +260,7 @@ TRADE_LOCKED_COLLECTIONS = (
     "newsmaker",
     "career",
     "achievements",
+    "allstar",
 )  # personal rewards: referral pass, contributors
 # Event collections that cannot be traded while their event runs (UTC end; tradable after it).
 HALLOWEEN_EVENT_END = "2026-11-01T21:00:00+00:00"  # 02.11 00:00 MSK
@@ -969,3 +970,36 @@ SUPPORT_MONTH_TOP: tuple[tuple[tuple[str, object], ...], ...] = (
 )
 SUPPORT_FAN_MIN_POINTS = 20
 SUPPORT_FAN_REWARD = (("pack", "pick74"),)
+
+
+# --- All★Star: «Переезд из ICE Cards» -----------------------------------------------------------
+# A player gives one of his ICE Cards cards to our ICE account; a moderator checks it by hand and
+# accepts the claim; the player then chooses an All★Star card (only cards of the tier he does not
+# own yet). The series is untradable and never appears in packs, the shop or other rewards.
+ALLSTAR_START = "2026-11-02T21:00:00+00:00"  # 03.11 00:00 MSK
+ALLSTAR_END = "2026-11-16T20:59:59+00:00"  # 16.11 23:59:59 MSK
+ALLSTAR_ICE_ACCOUNT = "@TODO_ice_account"  # where players give their ICE cards (fill in)
+ALLSTAR_CARDS_FILE = "allstar_cards.json"  # under data/
+# ICE rarity -> (title for players, tiers to choose from, best first)
+ALLSTAR_RATES: dict[str, tuple[str, tuple[str, ...]]] = {
+    "legendary": ("Легендарная карта ICE", ("u23",)),
+    "chromatic": ("Хроматическая карта ICE", ("ural",)),
+    "top": ("Карта ICE 98–99", ("rus", "world")),
+}
+# when every card of a tier is owned: one tier lower, then coins
+ALLSTAR_TIER_ORDER = (("rus", "world"), ("ural",), ("u23",))
+ALLSTAR_FALLBACK_COINS = 2000
+ALLSTAR_TOP_OVR = (98, 99)  # the OVR a «top» card must have in ICE
+ALLSTAR_MAX_ACCEPTED = 3  # per account for the whole promotion
+ALLSTAR_MAX_TOP = 1  # of them «98–99»
+ALLSTAR_MAX_OPEN = 3  # claims waiting for a moderator at once
+ALLSTAR_EXPIRE_HOURS = 48
+ALLSTAR_MIN_MATCHES = 5  # rewarded ranked matches before the card is given
+ALLSTAR_RETAINED_MATCHES = 20  # stats: matches played after the move
+ALLSTAR_REJECT_REASONS: dict[str, str] = {
+    "nocard": "карта не пришла",
+    "rarity": "не та редкость",
+    "limit": "лимит",
+}
+ALLSTAR_NOTIFY_MINUTES = 10  # moderators get new claims in one message at most this often
+ALLSTAR_REMIND_DAYS = 2  # the second announcement, days before the end
