@@ -132,6 +132,73 @@ def _creators_picture() -> bytes:
     return render_announce()
 
 
+def allstar_text(reminder: bool = False) -> str:
+    """All★Star: the start of «Переезд из ICE Cards» and the reminder two days before the end."""
+    from html import escape
+
+    from hockey_bot.bot.texts import icon
+    from hockey_bot.game import allstar
+
+    end = (allstar.END + timedelta(hours=3)).strftime("%d.%m")
+    head = (
+        f"<b>All★Star: осталось {economy.ALLSTAR_REMIND_DAYS} дня</b>"
+        if reminder
+        else "<b>All★Star: переезд из ICE Cards</b>"
+    )
+    return (
+        icon("trophy", "⭐")
+        + head
+        + "\n\nПереезжайте со своей коллекцией — получите звезду All★Star!\n\n"
+        + "Передайте карту из ICE Cards на аккаунт "
+        + f"<b>{escape(economy.ALLSTAR_ICE_ACCOUNT)}</b> и подайте заявку в @nhlplay_bot:\n"
+        + "• легендарная карта → карта U23 Stars на выбор\n"
+        + "• хроматическая карта → карта Ural Stars на выбор\n"
+        + "• карта 98–99 → карта RUS Stars или World Stars на выбор\n\n"
+        + "12 карт All★Star — только за переезд, их нет в паках и магазине. "
+        + f"Акция идёт до {end} включительно, подробности — в меню бота, кнопка "
+        + "«All★Star: переезд из ICE»."
+    )
+
+
+def _allstar_picture() -> bytes:
+    """The best card of each All★Star team, from the seed file (no database needed)."""
+    from hockey_bot.bot.rendering import render_cards
+    from hockey_bot.db.models import CardTemplate, UserCard
+    from hockey_bot.game import allstar
+    from hockey_bot.game.cards import _owned
+
+    best: dict[str, dict] = {}
+    for c in allstar.load_seed():
+        team = allstar.tier_of(c["id"])
+        if team not in best or c["base_ovr"] > best[team]["base_ovr"]:
+            best[team] = c
+    cards = []
+    for c in best.values():
+        tpl = CardTemplate(
+            id=c["id"],
+            collection=allstar.COLLECTION,
+            league=c["league"],
+            club=c["club"],
+            club_ru=c["club_ru"],
+            first_name=c["first_name"],
+            last_name=c["last_name"],
+            number=c.get("number"),
+            position=c["position"],
+            base_ovr=c["base_ovr"],
+            stats=c["stats"],
+            has_photo=bool(c.get("image")),
+            images={},
+        )
+        cards.append(_owned(UserCard(id=0, template_id=tpl.id, level=0, source=""), tpl))
+    return render_cards("All Star\nПереезд из ICE Cards", cards, "allstar")
+
+
+def _allstar_reminder_at() -> str:
+    from hockey_bot.game import allstar
+
+    return (allstar.END - timedelta(days=economy.ALLSTAR_REMIND_DAYS)).isoformat()
+
+
 def hunt_text() -> str:
     """«Охота за элитой»: the start post (players, the chat, the channel)."""
     from hockey_bot.bot.texts import icon
@@ -415,6 +482,24 @@ POSTS: tuple[Post, ...] = (
         lambda bot: [_button("Открыть ивент", action="hunt")],
         lambda bot: [_button("Играть в боте", url=f"https://t.me/{bot}")],
         at=economy.HUNT_POST_AT,
+    ),
+    # All★Star «Переезд из ICE Cards»: players, the chat and the channel at the start (03.11)
+    # and two days before the end
+    Post(
+        "allstar_start",
+        _allstar_picture,
+        allstar_text,
+        lambda bot: [_button("Подать заявку", action="allstar")],
+        lambda bot: [_button("Открыть бота", url=f"https://t.me/{bot}")],
+        at=economy.ALLSTAR_START,
+    ),
+    Post(
+        "allstar_reminder",
+        _allstar_picture,
+        lambda: allstar_text(reminder=True),
+        lambda bot: [_button("Подать заявку", action="allstar")],
+        lambda bot: [_button("Открыть бота", url=f"https://t.me/{bot}")],
+        at=_allstar_reminder_at(),
     ),
 )
 

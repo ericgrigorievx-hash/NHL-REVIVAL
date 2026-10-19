@@ -40,6 +40,8 @@ class Settings:
     bot_token: str = field(default="", repr=False)
     database_url: str = field(default="", repr=False)
     admin_ids: frozenset[int] = frozenset()
+    # All★Star: moderators of «Переезд из ICE» claims (besides the admins)
+    migration_mod_ids: frozenset[int] = frozenset()
 
     # None means public access; an explicit set limits all commands and callbacks.
     # With a launch time set, the list is not used: everyone waits for the launch.
@@ -91,6 +93,11 @@ class Settings:
         return self.app_env == "production"
 
 
+def _ids(name: str) -> frozenset[int]:
+    raw = getenv(name, "")
+    return frozenset(int(x) for x in raw.replace(";", ",").split(",") if x.strip())
+
+
 def load_settings() -> Settings:
     admin_raw = getenv("ADMIN_IDS", "")
     admin_ids = frozenset(int(x) for x in admin_raw.replace(";", ",").split(",") if x.strip())
@@ -116,6 +123,7 @@ def load_settings() -> Settings:
         bot_token=getenv("BOT_TOKEN", ""),
         database_url=normalize_database_url(getenv("DATABASE_URL", "")),
         admin_ids=admin_ids,
+        migration_mod_ids=_ids("MIGRATION_MOD_IDS"),
         segment_seconds=_float("MATCH_SEGMENT_SECONDS", 15.0),
         decision_seconds=_float("MATCH_DECISION_SECONDS", 8.0),
         playback_tick_seconds=_float("MATCH_PLAYBACK_TICK_SECONDS", 0.75),

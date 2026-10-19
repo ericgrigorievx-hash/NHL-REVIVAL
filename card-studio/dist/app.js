@@ -73,6 +73,7 @@ function themeKit(){
   if(/^bs\d/.test(c))return {motif:drawBsMotif,header:drawBsHeader,front:drawBsFront,plate:drawBsPlate,frame:drawBsFrame};
   if(/^promo\d/.test(c))return PROMO_KITS.promo1;
   if(/^cr\d/.test(c))return {motif:drawCrMotif,header:drawCrHeader,front:drawCrFront,plate:drawCrPlate,frame:drawCrFrame};
+  if(/^as_/.test(c))return AS_KIT;
   if(/^trf\d/.test(c))return {motif:drawTrfMotif,header:drawTrfHeader,front:drawTrfFront,plate:drawTrfPlate,frame:drawTrfFrame};
   return null;
 }

@@ -43,12 +43,16 @@ async def run() -> None:
         count = await sync_catalog(session, load_catalog_file())
         log.info("card catalog synced", extra={"count": count, "before": before})
         await seed_reference_data(session)
+        from hockey_bot.game import allstar
+
+        await allstar.sync_cards(session)
 
     bot = create_bot(settings.bot_token)
     site = None
     runner = None
     social_sync = None
     chat_top = None
+    allstar_sync = None
     race = None
     community_sync = None
     announce_task = None
@@ -74,6 +78,10 @@ async def run() -> None:
 
         chat_top = ChatTopSync(sf, bot, settings.admin_ids)
         chat_top.start()
+        from hockey_bot.bot.allstar import AllstarSync
+
+        allstar_sync = AllstarSync(sf, bot, settings)
+        allstar_sync.start()
         from hockey_bot.bot.dayrace import RaceSync
 
         race = RaceSync(sf, bot, settings, me.username or "nhlplay_bot")
@@ -112,6 +120,8 @@ async def run() -> None:
             await social_sync.stop()
         if chat_top is not None:
             await chat_top.stop()
+        if allstar_sync is not None:
+            await allstar_sync.stop()
         if race is not None:
             await race.stop()
         if community_sync is not None:

@@ -102,6 +102,16 @@ class CrCb(CallbackData, prefix="cr"):
     val: str = ""
 
 
+class AsCb(CallbackData, prefix="as"):
+    """All★Star «Переезд из ICE»: player screens (new, rarity, mine, pick) and moderators' decisions
+    (ok, no). `ref` is the claim id, `val` the rarity, the card or the reason code. Every action
+    re-checks the owner, the moderator rights and the claim's state on the server."""
+
+    action: str
+    ref: int = 0
+    val: str = ""
+
+
 class CPackCb(CallbackData, prefix="cpk"):
     """Packs for coins with chances: buy one (`key` is a one-time token: a double press never
     charges twice)."""
