@@ -8,7 +8,7 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hockey_bot.db.models import AdminAction, CardTemplate, Match, User, UserCard
+from hockey_bot.db.models import AdminAction, CardTemplate, Match, RewardGrant, User, UserCard
 from hockey_bot.game.cards import OwnedCard, add_card
 from hockey_bot.game.errors import GameError, NotFound
 from hockey_bot.game.ledger import change_coins, lock_user
@@ -170,15 +170,31 @@ async def give_plus(
     return user, until
 
 
+async def _bundle_given(session: AsyncSession, user_id: int, prefix: str) -> bool:
+    """A bundle is sold once per account. Earlier grants were keyed by the audit row
+    (`<prefix>:bundle:admin:<id>`), so any grant under the prefix counts."""
+    found = await session.scalar(
+        select(RewardGrant.id)
+        .where(
+            RewardGrant.user_id == user_id,
+            RewardGrant.source_key.like(f"{prefix}:bundle:%"),
+        )
+        .limit(1)
+    )
+    return found is not None
+
+
 async def give_sp_bundle(
     session: AsyncSession, admin_tg_id: int, ref: str
 ) -> tuple[User, list[str]]:
     """«Ранний доступ» (Steampunk) by hand while payments are not connected."""
     from hockey_bot.game import steampunk
 
-    user = await find_user(session, ref)
-    action = await audit(session, admin_tg_id, "give_sp_bundle", user.id, {})
-    return user, await steampunk.grant_bundle(session, user, f"admin:{action.id}")
+    user = await lock_user(session, (await find_user(session, ref)).id)
+    await audit(session, admin_tg_id, "give_sp_bundle", user.id, {})
+    if await _bundle_given(session, user.id, "sp"):
+        return user, []
+    return user, await steampunk.grant_bundle(session, user, "sold")
 
 
 async def give_sp(session: AsyncSession, admin_tg_id: int, ref: str, gears: int, blueprints: int):
@@ -198,9 +214,11 @@ async def give_bs_bundle(
     """«Земля Салавата» by hand while payments are not connected."""
     from hockey_bot.game import bashkortostan
 
-    user = await find_user(session, ref)
-    action = await audit(session, admin_tg_id, "give_bs_bundle", user.id, {})
-    return user, await bashkortostan.grant_bundle(session, user, f"admin:{action.id}")
+    user = await lock_user(session, (await find_user(session, ref)).id)
+    await audit(session, admin_tg_id, "give_bs_bundle", user.id, {})
+    if await _bundle_given(session, user.id, "bs"):
+        return user, []
+    return user, await bashkortostan.grant_bundle(session, user, "sold")
 
 
 async def give_hw_bundle(
@@ -209,6 +227,8 @@ async def give_hw_bundle(
     """«Ранний доступ» (Halloween) by hand while payments are not connected."""
     from hockey_bot.game import halloween
 
-    user = await find_user(session, ref)
-    action = await audit(session, admin_tg_id, "give_hw_bundle", user.id, {})
-    return user, await halloween.grant_bundle(session, user, f"admin:{action.id}")
+    user = await lock_user(session, (await find_user(session, ref)).id)
+    await audit(session, admin_tg_id, "give_hw_bundle", user.id, {})
+    if await _bundle_given(session, user.id, "hw"):
+        return user, []
+    return user, await halloween.grant_bundle(session, user, "sold")

@@ -1,0 +1,127 @@
+"""Packs for coins with chances: «Обычный», «Редкий», «Элитный» (economy.COIN_PACKS).
+
+Only coins pay for them (never rubles or Stars directly).
+Each card of a pack is drawn by its own roll: first the tier by the pack's odds (the shop shows
+them in full), then a card of that tier from its pool (economy.PACK_TIERS). Pity: users.pack_pity
+counts packs in a row without an elite card; the PACK_PITY_EVERY-th such pack turns its weakest
+card into an elite one, and any elite (or TOTW / TOTS) card resets the counter.
+
+A purchase is one transaction under the player's row lock; the button carries a one-time key
+(«cpack:<user>:<key>» in the coin ledger), so a repeated press never charges or opens twice.
+"""
+
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from hockey_bot.db.models import CardTemplate
+from hockey_bot.game import economy
+from hockey_bot.game.cards import OwnedCard, add_card
+from hockey_bot.game.errors import AlreadyDone, GameError
+from hockey_bot.game.ledger import change_coins, grant_once, lock_user
+
+TIER_ORDER = ("common", "rare", "elite", "totw", "tots")  # from the weakest
+_SYSTEM = random.SystemRandom()
+
+
+def percent(value: float) -> str:
+    return f"{value:g}".replace(".", ",") + " %"
+
+
+def odds_text(kind: str) -> str:
+    """«обычная 79,5 % · редкая 18 % · …» (tiers with 0 % are left out)."""
+    odds = economy.COIN_PACKS[kind]["odds"]
+    return " · ".join(
+        f"{economy.PACK_TIERS[t][0]} {percent(odds[t])}" for t in TIER_ORDER if odds.get(t)
+    )
+
+
+def at_least_pity(tier: str) -> bool:
+    """Elite or better: such a card resets the pity counter."""
+    return TIER_ORDER.index(tier) >= TIER_ORDER.index(economy.PACK_PITY_TIER)
+
+
+def roll_tier(kind: str, rng: random.Random) -> str:
+    odds = economy.COIN_PACKS[kind]["odds"]
+    point = rng.random() * sum(odds.values())
+    for tier in TIER_ORDER:
+        point -= odds.get(tier, 0)
+        if point < 0:
+            return tier
+    return TIER_ORDER[-1]
+
+
+async def pool(session: AsyncSession, tier: str) -> list[CardTemplate]:
+    _, collection, low, high = economy.PACK_TIERS[tier]
+    return list(
+        (
+            await session.scalars(
+                select(CardTemplate)
+                .where(
+                    CardTemplate.collection == collection,
+                    CardTemplate.enabled.is_(True),
+                    CardTemplate.base_ovr.between(low, high),
+                    CardTemplate.id.not_in(economy.RETIRED_TEMPLATES),
+                )
+                .order_by(CardTemplate.id)
+            )
+        ).all()
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class Opened:
+    kind: str
+    cards: list[OwnedCard]
+    tiers: list[str]
+    price: int
+    pity_used: bool
+    pity_left: int  # packs until the guaranteed elite card
+
+
+def pity_left(counter: int) -> int:
+    return max(1, economy.PACK_PITY_EVERY - counter)
+
+
+async def open_pack(
+    session: AsyncSession,
+    user_id: int,
+    kind: str,
+    key: str,
+    rng: random.Random | None = None,
+    free: bool = False,
+) -> Opened:
+    pack = economy.COIN_PACKS.get(kind)
+    if pack is None:
+        raise GameError("Такого пака нет.")
+    rng = rng or _SYSTEM
+    user = await lock_user(session, user_id)
+    if free:  # a reward (an event step): once per key, no charge
+        if not await grant_once(session, user.id, f"cpack:{key}", {"kind": kind}):
+            raise AlreadyDone("Этот пак уже открыт.")
+    elif not await change_coins(session, user.id, -pack["price"], "coin_pack", f"cpack:{key}"):
+        raise AlreadyDone("Этот пак уже открыт.")
+    tiers = [roll_tier(kind, rng) for _ in range(pack["cards"])]
+    pity_used = False
+    lucky = any(at_least_pity(t) for t in tiers)
+    if not lucky and user.pack_pity + 1 >= economy.PACK_PITY_EVERY:
+        weakest = min(range(len(tiers)), key=lambda i: TIER_ORDER.index(tiers[i]))
+        tiers[weakest] = economy.PACK_PITY_TIER
+        pity_used = True
+    user.pack_pity = 0 if any(at_least_pity(t) for t in tiers) else user.pack_pity + 1
+    pools: dict[str, list[CardTemplate]] = {}
+    cards = []
+    for tier in tiers:
+        if tier not in pools:
+            pools[tier] = await pool(session, tier)
+        if not pools[tier]:
+            raise GameError("Пак сейчас недоступен.")
+        tpl = rng.choice(pools[tier])
+        cards.append(await add_card(session, user.id, tpl.id, source=f"cpack:{kind}"[:48]))
+    await session.flush()
+    price = 0 if free else pack["price"]
+    return Opened(kind, cards, tiers, price, pity_used, pity_left(user.pack_pity))

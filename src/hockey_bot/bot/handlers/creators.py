@@ -385,7 +385,7 @@ async def show_tournament(
         except GameError as exc:
             await _fail(target, exc)
             return
-        creator = await session.get(Creator, t.creator_id)
+        creator = await session.get(Creator, t.creator_id) if t.creator_id else None
         entry = await tournaments.entry_of(session, t.id, user.id)
         line = None
         if entry is not None and t.status == "running" and not entry.place:
@@ -426,7 +426,7 @@ async def on_tlist(query: CallbackQuery, sf) -> None:
         by_id = await _creators_by_id(session, [t.creator_id for t in rows])
     await show(
         query,
-        ct.tournament_list(rows, by_id, "Турниры креаторов"),
+        ct.tournament_list(rows, by_id, "Турниры"),
         kb.tournament_list(rows),
         visual="list",
     )

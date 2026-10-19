@@ -1,5 +1,6 @@
-"""Our chat: count messages (outer middleware, before the private-only user middleware), answer
-/chattop there, and after each Moscow day pay the top-3 and post the results."""
+"""Our chat: answer «топ» there (the top of the day by matches, bot/dayrace.py) and after each
+Moscow day pay the top-3 and post the results. Counting chat messages for the top
+(economy.CHAT_MESSAGE_TOP) and message events (CHAT_MESSAGE_EVENTS) are switched off."""
 
 from __future__ import annotations
 
@@ -12,8 +13,10 @@ from typing import Any
 
 from aiogram import BaseMiddleware
 from aiogram.types import Message, TelegramObject
+from sqlalchemy import select
 
 from hockey_bot.bot.texts import icon
+from hockey_bot.db.models import User
 from hockey_bot.game import chattop, community, economy, social
 
 log = logging.getLogger(__name__)
@@ -161,15 +164,28 @@ class ChatCounter(_CommunityMixin, BaseMiddleware):
             if now_m - self.last_board < 20:  # one board per 20 s, no spam
                 return None
             self.last_board = now_m
-            day = chattop.day_of(datetime.now(UTC))
+            if economy.CHAT_MESSAGE_TOP:  # the old top by chat messages
+                day = chattop.day_of(datetime.now(UTC))
+                async with self.sf() as session:
+                    rows = await chattop.board(session, day, 20)
+                    prize = await chattop.standings(session, day, self.admins)
+                await event.reply(board_text(day, rows, prize))
+                return None
+            from hockey_bot.bot import dayrace as race_bot
+            from hockey_bot.game import dayrace
+
+            day = dayrace.day_of(datetime.now(UTC))
             async with self.sf() as session:
-                rows = await chattop.board(session, day, 20)
-                prize = await chattop.standings(session, day, self.admins)
-            await event.reply(board_text(day, rows, prize))
+                rows = await dayrace.standings(session, day)
+                player = await session.scalar(select(User).where(User.tg_id == u.id))
+                me = await dayrace.place_of(session, day, player.id) if player else None
+            await event.reply(race_bot.board_text(day, rows, me))
             return None
         if u.is_bot:
             return None
         await self._community(event, u)
+        if not economy.CHAT_MESSAGE_TOP:  # messages no longer count for the daily top
+            return None
         has_media = bool(
             event.photo or event.video or event.sticker or event.animation or event.voice
         )
@@ -203,6 +219,9 @@ class ChatTopSync:
     async def step(self) -> None:
         if not social.active().get("chat"):
             return
+        if not economy.CHAT_MESSAGE_TOP:
+            await self.step_matches()
+            return
         yesterday = chattop.day_of(datetime.now(UTC)) - timedelta(days=1)
         async with self.sf() as session, session.begin():
             top = await chattop.finish(session, yesterday, self.admins)
@@ -225,6 +244,25 @@ class ChatTopSync:
             except Exception:
                 pass
         log.info(f"chat top {yesterday}: {[(p.place, p.user.id, p.messages) for p in top]}")
+
+    async def step_matches(self) -> None:
+        """00:00 MSK: pay yesterday's top-3 by matches once, post the results, tell the winners."""
+        from hockey_bot.bot import dayrace as race_bot
+        from hockey_bot.game import dayrace
+
+        yesterday = dayrace.day_of(datetime.now(UTC)) - timedelta(days=1)
+        async with self.sf() as session, session.begin():
+            top = await dayrace.finish(session, yesterday, self.admins)
+        if top is None:
+            return
+        if top:  # an empty day is not announced
+            await race_bot.send(
+                self.bot, economy.SOCIAL_CARDS["chat"][1], race_bot.awards_text(yesterday, top)
+            )
+        for p in top:
+            await race_bot.send(self.bot, p.tg_id, race_bot.award_dm(yesterday, p))
+            await asyncio.sleep(0.05)
+        log.info(f"day top {yesterday}: {[(p.place, p.user_id, p.matches) for p in top]}")
 
     async def run(self) -> None:
         await asyncio.sleep(20)

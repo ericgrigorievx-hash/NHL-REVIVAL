@@ -110,3 +110,19 @@ class AsCb(CallbackData, prefix="as"):
     action: str
     ref: int = 0
     val: str = ""
+
+
+class CPackCb(CallbackData, prefix="cpk"):
+    """Packs for coins with chances: buy one (`key` is a one-time token: a double press never
+    charges twice)."""
+
+    action: str  # buy
+    kind: str = ""
+    key: str = ""
+
+
+class HuntCb(CallbackData, prefix="hunt"):
+    """«Охота за элитой»: claim a reached step (`step` = its number of tokens)."""
+
+    action: str  # claim
+    step: int = 0

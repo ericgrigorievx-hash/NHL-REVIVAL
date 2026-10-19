@@ -292,6 +292,13 @@ class TelegramNotifier:
 
             await allstar_ui.send_notice(self.bot, session, user, kind, p)
             return
+        if kind == "hunt_top":
+            from hockey_bot.bot.handlers.hunt import top_notice
+
+            await send_screen(
+                self.bot, chat, top_notice(p["place"], p["tokens"]), None, visual="list"
+            )
+            return
         if kind == "t_report":  # the creator gets the result post, ready to forward
             top = []
             for row in p.get("top") or []:
@@ -339,7 +346,7 @@ class TelegramNotifier:
         markup = None
         if kind == "creator_approved":
             markup = ckb.to_panel()
-        elif kind == "t_checkin":
+        elif kind in ("t_checkin", "t_remind"):
             markup = ckb.checkin(t.id)
         elif kind in ("t_started", "t_out", "t_result"):
             markup = ckb.to_tournament(t.id)

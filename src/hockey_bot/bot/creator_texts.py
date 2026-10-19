@@ -40,7 +40,7 @@ def place_name(place: int | None) -> str:
 
 
 def handle(creator: Creator | None) -> str:
-    return escape(creator.handle) if creator else "креатор"
+    return escape(creator.handle) if creator else "FACEOFF"
 
 
 def rewards_line(rewards) -> str:
@@ -291,9 +291,9 @@ def tournament(
     if t.status == "cancelled" and t.cancel_reason:
         lines.append(f"Причина: {escape(t.cancel_reason)}")
     prizes = (
-        tournaments.planned_prizes(t.size)
+        tournaments.planned_prizes(t.size, t.kind)
         if t.status in tournaments.OPEN
-        else (tournaments.prize_table(t.players))
+        else tournaments.planned_prizes(t.players, t.kind)
     )
     lines += ["", icon("gift", "🎁") + "<b>Призы</b>"]
     for place, rewards in sorted(prizes.items()):
@@ -301,9 +301,12 @@ def tournament(
     kind, value = economy.TOURNAMENT_PARTICIPATION
     lines.append(f"• Каждому участнику: {creators.reward_title(kind, value)}")
     if t.status in tournaments.OPEN:
+        if t.kind == "daily":
+            full = economy.DAILY_TOURNAMENT_PRIZES[-1][0]
+        else:
+            full = economy.TOURNAMENT_PRIZES[1][0]
         lines.append(
-            f"Призы за полную сетку; если стартует меньше {economy.TOURNAMENT_PRIZES[1][0]} "
-            "игроков — призы малого кубка."
+            f"Призы за полную сетку; если стартует меньше {full} игроков — призы малого кубка."
         )
     lines.append("")
     if entry is None:
@@ -383,7 +386,7 @@ def bracket(b: tournaments.Bracket) -> str:
 
 def tournament_post(t: Tournament, creator: Creator | None, link: str) -> str:
     """Announcement for the creator's channel: forward it as is."""
-    first = tournaments.planned_prizes(t.size).get(1, ())
+    first = tournaments.planned_prizes(t.size, t.kind).get(1, ())
     return "\n".join(
         [
             icon("challenge", "⚔️") + f"<b>Турнир {escape(t.title)}</b>",
@@ -630,6 +633,13 @@ def notice(
             icon("help", "❓") + "<b>Заявка в креаторы отклонена</b>\n\n"
             f"Можно подать новую через {economy.CREATOR_APPLY_COOLDOWN_DAYS} дней — когда канал "
             "подрастёт. Спасибо, что играете в FACEOFF!"
+        )
+    if kind == "t_remind":
+        return (
+            icon("challenge", "⚔️") + f"<b>{title}: старт через "
+            f"{economy.DAILY_TOURNAMENT_REMIND_MINUTES} минут</b>\n\n"
+            "Вы записаны, но ещё не подтвердили участие. Нажмите «Подтвердить участие» — "
+            "иначе турнир начнётся без вас."
         )
     if kind == "t_checkin":
         return (

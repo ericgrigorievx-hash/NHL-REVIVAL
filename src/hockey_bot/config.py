@@ -76,6 +76,18 @@ class Settings:
     feature_prediction_pass: bool = True
     real_sync_minutes: float = 5.0  # NHL/KHL schedule and results for predictions
 
+    # «Топ дня по матчам»: notices about a new leader (bot/dayrace.py)
+    race_chat: str = "@nhl_card"  # where the «Новый лидер дня» post goes
+    race_chat_posts: bool = True
+    race_dms: bool = True
+    race_chat_cooldown_minutes: float = 30.0  # at most one chat post per this time
+    race_dm_cooldown_minutes: float = 60.0  # at most one personal notice per player
+    race_dm_top: int = 5  # personal notices only to the top-N of the day
+    race_dm_daily: int = 3  # at most this many personal notices per player a day
+    race_quiet_from_msk: int = 0  # no notices and no chat posts from this hour (MSK) ...
+    race_quiet_to_msk: int = 9  # ... to this hour
+    race_dm_pause_seconds: float = 0.05  # between personal notices (Telegram limits)
+
     @property
     def is_production(self) -> bool:
         return self.app_env == "production"
@@ -130,4 +142,14 @@ def load_settings() -> Settings:
         feature_totw=_bool("FEATURE_TOTW", True),
         feature_prediction_pass=_bool("FEATURE_PREDICTION_PASS", True),
         real_sync_minutes=_float("REAL_SYNC_MINUTES", 5.0),
+        race_chat=getenv("RACE_CHAT", "@nhl_card").strip(),
+        race_chat_posts=_bool("RACE_CHAT_POSTS", True),
+        race_dms=_bool("RACE_DMS", True),
+        race_chat_cooldown_minutes=_float("RACE_CHAT_COOLDOWN_MINUTES", 30.0),
+        race_dm_cooldown_minutes=_float("RACE_DM_COOLDOWN_MINUTES", 60.0),
+        race_dm_top=_int("RACE_DM_TOP", 5),
+        race_dm_daily=_int("RACE_DM_DAILY", 3),
+        race_quiet_from_msk=_int("RACE_QUIET_FROM_MSK", 0),
+        race_quiet_to_msk=_int("RACE_QUIET_TO_MSK", 9),
+        race_dm_pause_seconds=_float("RACE_DM_PAUSE_SECONDS", 0.05),
     )

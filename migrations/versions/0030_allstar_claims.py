@@ -1,10 +1,7 @@
 """All★Star «Переезд из ICE»: claims of players and the moderators' log.
 
-Revision ID: 0028
-Revises: 0026
-
-0027 is the daily top by matches (its own branch). Whichever of the two is merged second must
-point its down_revision at the other one, so the history stays one line.
+Revision ID: 0030
+Revises: 0029
 """
 
 from collections.abc import Sequence
@@ -12,8 +9,8 @@ from collections.abc import Sequence
 import sqlalchemy as sa
 from alembic import op
 
-revision: str = "0028"
-down_revision: str | None = "0026"
+revision: str = "0030"
+down_revision: str | None = "0029"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 

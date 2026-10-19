@@ -6,6 +6,10 @@
    for one top card is fine) and can chat. Any change of cards removes both confirmations.
 4. When both confirm, the cards change hands at once. Either player can close the room.
 
+A side can add coins to its cards (or give only coins for the other side's cards): card ↔ card
+or card ↔ coins, never coins ↔ coins, no commission. Coins move in the same transaction as the
+cards (ledger keys «trade:<id>:…»), checked against the balance at the moment of the swap.
+
 Every rule is checked again under row locks at the moment of the swap, so a card sold, moved
 into the line or traded elsewhere in between cannot be swapped.
 """
@@ -30,8 +34,8 @@ from hockey_bot.db.models import (
 )
 from hockey_bot.game import economy
 from hockey_bot.game.cards import OwnedCard, _owned
-from hockey_bot.game.errors import AlreadyDone, Forbidden, GameError, NotFound
-from hockey_bot.game.ledger import lock_user
+from hockey_bot.game.errors import AlreadyDone, Forbidden, GameError, NotEnoughCoins, NotFound
+from hockey_bot.game.ledger import change_coins, lock_user
 
 ACTIVE = ("invited", "open")
 PROMPT_MINUTES = 15  # a bare number after «Новый обмен» is a Telegram ID for this long
@@ -134,6 +138,8 @@ class Room:
     my_ready: bool
     their_ready: bool
     chat: list[tuple[str, str]]  # (author name, text), oldest first
+    my_coins: int = 0
+    their_coins: int = 0
 
     @property
     def i_invited(self) -> bool:
@@ -168,6 +174,8 @@ async def room(session: AsyncSession, trade_id: int, user_id: int) -> Room:
         trade.from_ready if owner_side else trade.to_ready,
         trade.to_ready if owner_side else trade.from_ready,
         chat,
+        trade.from_coins if owner_side else trade.to_coins,
+        trade.to_coins if owner_side else trade.from_coins,
     )
 
 
@@ -269,6 +277,35 @@ async def toggle(
     return added
 
 
+async def set_coins(
+    session: AsyncSession, user_id: int, trade_id: int, amount: int, now: datetime
+) -> int:
+    """Set the coins this side adds (0 removes them). Both confirmations are removed."""
+    trade = await _locked(session, trade_id, user_id, now)
+    if trade.status != "open":
+        raise GameError("Сначала игрок должен принять приглашение.")
+    amount = max(0, min(int(amount), economy.TRADE_MAX_COINS))
+    user = await lock_user(session, user_id)
+    if amount > 0 and (
+        user.matches_played < economy.TRADE_COINS_MIN_MATCHES
+        or now - user.created_at < timedelta(days=economy.TRADE_COINS_MIN_DAYS)
+    ):
+        raise Forbidden(
+            f"Платить монетами в обменах можно после {economy.TRADE_COINS_MIN_MATCHES} матчей "
+            f"и {economy.TRADE_COINS_MIN_DAYS} дней в игре."
+        )
+    if amount > user.coins:
+        raise NotEnoughCoins(f"Не хватает монет: у вас {user.coins}.")
+    if trade.from_user_id == user_id:
+        trade.from_coins = amount
+    else:
+        trade.to_coins = amount
+    trade.from_ready = trade.to_ready = False
+    _extend(trade, now)
+    await session.flush()
+    return amount
+
+
 async def set_ready(
     session: AsyncSession, user_id: int, trade_id: int, ready: bool, now: datetime
 ) -> Trade:
@@ -279,8 +316,10 @@ async def set_ready(
     if ready:
         give = await _items(session, trade.id, trade.from_user_id)
         take = await _items(session, trade.id, trade.to_user_id)
-        if not give or not take:
-            raise GameError("С каждой стороны должна быть хотя бы одна карточка.")
+        if not (give or trade.from_coins) or not (take or trade.to_coins):
+            raise GameError("С каждой стороны нужна карточка или монеты.")
+        if not give and not take:
+            raise GameError("В обмене должна быть хотя бы одна карточка.")
     if trade.from_user_id == user_id:
         trade.from_ready = ready
     else:
@@ -301,6 +340,17 @@ async def _swap(session: AsyncSession, trade: Trade, now: datetime) -> None:
     try:
         give_rows = [(await _check(session, owner, i, lock=True))[0] for i in give_ids]
         take_rows = [(await _check(session, partner, i, lock=True))[0] for i in take_ids]
+    except GameError:
+        trade.from_ready = trade.to_ready = False
+        raise
+    try:
+        for payer, payee, coins in (
+            (owner, partner, trade.from_coins),
+            (partner, owner, trade.to_coins),
+        ):
+            if coins > 0:
+                await change_coins(session, payer.id, -coins, "trade", f"trade:{trade.id}:pay")
+                await change_coins(session, payee.id, coins, "trade", f"trade:{trade.id}:get")
     except GameError:
         trade.from_ready = trade.to_ready = False
         raise

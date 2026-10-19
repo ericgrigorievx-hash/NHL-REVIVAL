@@ -29,6 +29,16 @@ async def played(sf, uid: int, n: int) -> None:
         await s.execute(update(User).where(User.id == uid).values(matches_played=n))
 
 
+async def can_pay_coins(sf, uid: int) -> None:
+    """An older account with enough matches: may pay coins in a trade."""
+    async with sf() as s, s.begin():
+        await s.execute(
+            update(User)
+            .where(User.id == uid)
+            .values(matches_played=100, created_at=datetime.now(UTC) - timedelta(days=30))
+        )
+
+
 async def test_room_flow_many_for_one(session_factory):
     sf = session_factory
     now = datetime.now(UTC)
@@ -137,7 +147,12 @@ async def test_event_collection_trade_lock_and_no_duplicates(session_factory, mo
         from .picks import take_all
 
         size = await s.scalar(
-            select(func.count()).select_from(CardTemplate).where(CardTemplate.collection == "totw")
+            select(func.count())
+            .select_from(CardTemplate)
+            .where(
+                CardTemplate.collection == "totw",
+                CardTemplate.id.not_in(economy.RETIRED_TEMPLATES),  # out of choices
+            )
         )
         for i in range(size):  # each choice offers only the TOTW cards not owned yet
             await loot.grant(s, user, "card", "totw", f"t:{i}")
@@ -159,3 +174,80 @@ async def test_event_collection_trade_lock_and_no_duplicates(session_factory, mo
     after = datetime.fromisoformat(end) + timedelta(minutes=1)
     assert "после ивента" in trades.lock_reason(totw[0], 10_000, before)
     assert trades.lock_reason(totw[0], 10_000, after) is None
+
+
+async def _open_room(sf, a: int, b: int, b_tg: int, now: datetime) -> int:
+    async with sf() as s, s.begin():
+        trade, _, _ = await trades.invite(s, a, b_tg, now)
+        tid = trade.id
+    async with sf() as s, s.begin():
+        await trades.respond(s, b, tid, True, now)
+    return tid
+
+
+async def test_card_for_coins_without_commission(session_factory):
+    sf = session_factory
+    now = datetime.now(UTC)
+    a = await new_player(sf, 9601)
+    b = await new_player(sf, 9602, "KHL")
+    card = await extra_card(sf, a)
+    await played(sf, a, 100)
+    async with sf() as s, s.begin():
+        await s.execute(update(User).where(User.id == b).values(coins=5000))
+    tid = await _open_room(sf, a, b, 9602, now)
+    async with sf() as s, s.begin():
+        await trades.toggle(s, a, tid, card, now)
+    async with sf() as s, s.begin():
+        with pytest.raises(GameError, match="после 50 матчей"):  # a fresh account
+            await trades.set_coins(s, b, tid, 1500, now)
+    await can_pay_coins(sf, b)
+    async with sf() as s, s.begin():
+        with pytest.raises(GameError, match="Не хватает"):  # more than the balance
+            await trades.set_coins(s, b, tid, 6000, now)
+    async with sf() as s, s.begin():
+        assert await trades.set_coins(s, b, tid, 1500, now) == 1500
+    async with sf() as s:
+        coins_a = (await s.get(User, a)).coins
+    async with sf() as s, s.begin():
+        await trades.set_ready(s, a, tid, True, now)
+        trade = await trades.set_ready(s, b, tid, True, now)
+        assert trade.status == "done"
+    async with sf() as s:
+        assert (await s.get(UserCard, card)).user_id == b
+        assert (await s.get(User, a)).coins == coins_a + 1500  # no commission
+        assert (await s.get(User, b)).coins == 5000 - 1500
+
+
+async def test_coins_for_coins_and_spent_coins_are_refused(session_factory):
+    sf = session_factory
+    now = datetime.now(UTC)
+    a = await new_player(sf, 9611)
+    b = await new_player(sf, 9612, "KHL")
+    card = await extra_card(sf, a)
+    await can_pay_coins(sf, a)
+    await can_pay_coins(sf, b)
+    async with sf() as s, s.begin():
+        await s.execute(update(User).where(User.id.in_([a, b])).values(coins=1000))
+    tid = await _open_room(sf, a, b, 9612, now)
+    async with sf() as s, s.begin():
+        await trades.set_coins(s, a, tid, 100, now)
+        await trades.set_coins(s, b, tid, 200, now)
+    async with sf() as s, s.begin():
+        with pytest.raises(GameError, match="хотя бы одна карточка"):
+            await trades.set_ready(s, a, tid, True, now)
+    async with sf() as s, s.begin():
+        await trades.set_coins(s, a, tid, 0, now)
+        await trades.toggle(s, a, tid, card, now)
+        await trades.set_coins(s, b, tid, 900, now)
+    async with sf() as s, s.begin():
+        await trades.set_ready(s, a, tid, True, now)
+    # b spends the coins before confirming: the swap fails and nothing moves
+    async with sf() as s, s.begin():
+        await s.execute(update(User).where(User.id == b).values(coins=100))
+    with pytest.raises(GameError):
+        async with sf() as s, s.begin():
+            await trades.set_ready(s, b, tid, True, now)
+    async with sf() as s:
+        assert (await s.get(UserCard, card)).user_id == a
+        assert (await s.get(User, a)).coins == 1000
+        assert (await s.get(User, b)).coins == 100

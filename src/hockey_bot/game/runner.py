@@ -131,6 +131,9 @@ class MatchRunner:
         async with self.session_factory() as session, session.begin():
             result = await tournaments.tick(session, self.timing, now)
             await giveaways.tick(session, now)
+            from hockey_bot.game import hunt
+
+            await hunt.finish(session, now)
             month = creators.month_of(now)
             if self._settled != month:
                 await creators.settle_month(session, now)

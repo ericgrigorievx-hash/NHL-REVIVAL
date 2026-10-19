@@ -52,6 +52,7 @@ PACK_PRODUCTS = {
     "pick74": "pack_pick74_coins",
     "pick75": "pack_pick75_coins",
     "totw2": "pack_totw2_coins",
+    "totw3": "pack_totw3_coins",
 }
 SLOTS = ("LW", "C", "RW", "LD", "RD", "G")
 FALLBACK = ("Карта на выбор · до 70", 1, "default", 70)  # a fully collected collection
@@ -165,7 +166,9 @@ async def eligible(
     _, _, col, max_ovr = spec(pack.pack_type)
     for attempt in (0, 1):
         q = select(CardTemplate).where(
-            CardTemplate.collection == col, CardTemplate.enabled.is_(True)
+            CardTemplate.collection == col,
+            CardTemplate.enabled.is_(True),
+            CardTemplate.id.not_in(economy.RETIRED_TEMPLATES),
         )
         if max_ovr is not None:
             if col == "default" and is_free(pack) and not attempt:
@@ -252,6 +255,8 @@ async def buy_pack_with_coins(
     session: AsyncSession, user_id: int, idempotency_key: str, pack_type: str = "standard"
 ) -> int:
     """Buy a choice for coins. A repeated press with the same key never charges twice."""
+    if pack_type in economy.PICK_ID_SUFFIX and pack_type != economy.TOTW_PROMO["kind"]:
+        raise GameError("Эта акция уже закончилась.")  # a button of a past TOTW week
     code = PACK_PRODUCTS.get(pack_type)
     product = await session.get(Product, code) if code else None
     if product is None or not product.enabled or product.price_coins is None:

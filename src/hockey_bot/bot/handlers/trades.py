@@ -29,6 +29,8 @@ ICON = ("cards", "🃏")
 def _rules() -> str:
     return (
         f"До {economy.TRADE_MAX_CARDS} карточек с каждой стороны — можно несколько за одну. "
+        "К картам можно добавить монеты или отдать монеты за карту — без комиссии "
+        "(монеты на монеты не меняются). "
         f"Карточку можно отдать через {economy.TRADE_MIN_MATCHES} матчей после её получения, "
         "не из состава; FACEOFF Make не обмениваются. Уровень и опыт переходят вместе с "
         "карточкой, очки карты обнуляются."
@@ -45,12 +47,15 @@ def version(r) -> int:
     """Checksum of every card in the trade: «confirm» works only for the trade on the screen."""
     mine = ",".join(str(c.id) for c in sorted(r.mine, key=lambda c: c.id))
     theirs = ",".join(str(c.id) for c in sorted(r.theirs, key=lambda c: c.id))
-    ids = sorted([mine, theirs])
+    ids = sorted([f"{mine}+{r.my_coins}", f"{theirs}+{r.their_coins}"])
     return zlib.crc32("|".join(ids).encode()) or 1
 
 
-def _list(cards: list) -> str:
-    return "\n".join(f"• {texts.card_line(c)}" for c in cards) or "• пока ничего"
+def _list(cards: list, coins: int = 0) -> str:
+    lines = [f"• {texts.card_line(c)}" for c in cards]
+    if coins:
+        lines.append(texts.icon("coin", "🪙") + f"<b>{coins} монет</b>")
+    return "\n".join(lines) or "• пока ничего"
 
 
 def _ready(flag: bool) -> str:
@@ -174,11 +179,11 @@ async def _room_content(target, sf, user: User, trade_id: int):
         texts.icon(*ICON) + f"<b>Обмен с {name}</b>",
         "",
         f"<b>Вы отдаёте</b> ({len(r.mine)}/{economy.TRADE_MAX_CARDS}) · {_ready(r.my_ready)}",
-        _list(r.mine),
+        _list(r.mine, r.my_coins),
         "",
         f"<b>{name} отдаёт</b> ({len(r.theirs)}/{economy.TRADE_MAX_CARDS}) · "
         f"{_ready(r.their_ready)}",
-        _list(r.theirs),
+        _list(r.theirs, r.their_coins),
     ]
     if r.chat:
         lines += ["", "<b>Чат</b>"] + [
@@ -195,7 +200,7 @@ async def _room_content(target, sf, user: User, trade_id: int):
     cards = list({c.id: c for c in mine_all + r.mine}.values())
     return (
         "\n".join(lines),
-        keyboards.trade_room(t.id, cards, chosen, r.my_ready, chatting, version(r)),
+        keyboards.trade_room(t.id, cards, chosen, r.my_ready, chatting, version(r), r.my_coins),
         (r.mine + r.theirs)[:10],
     )
 
@@ -361,6 +366,30 @@ async def on_give(query: CallbackQuery, callback_data: TradeCb, sf, user: User) 
     )
 
 
+@router.callback_query(TradeCb.filter(F.action == "coins"))
+async def on_coins(query: CallbackQuery, callback_data: TradeCb, sf, user: User) -> None:
+    """+100 / +1000 / +5000 coins to my side, or 0: take my coins back."""
+    now = datetime.now(UTC)
+    try:
+        async with sf() as session:
+            before = await trades.room(session, callback_data.trade_id, user.id)
+        amount = before.my_coins + callback_data.card_id if callback_data.card_id else 0
+        async with sf() as session, session.begin():
+            amount = await trades.set_coins(session, user.id, callback_data.trade_id, amount, now)
+    except GameError as exc:
+        await query.answer(exc.message, show_alert=True)
+        return
+    await query.answer(f"Монет в обмене: {amount}")
+    await _room_screen(query, sf, user, callback_data.trade_id)
+    await refresh_partner(
+        query.bot,
+        sf,
+        before.other,
+        callback_data.trade_id,
+        f"{texts.name(before.me)} изменил монеты в обмене.",
+    )
+
+
 @router.callback_query(TradeCb.filter(F.action.in_({"ready", "unready"})))
 async def on_ready(query: CallbackQuery, callback_data: TradeCb, sf, user: User) -> None:
     ready = callback_data.action == "ready"
@@ -385,7 +414,8 @@ async def on_ready(query: CallbackQuery, callback_data: TradeCb, sf, user: User)
         await query.answer("Обмен состоялся")
         await show(
             query,
-            texts.icon(*ICON) + f"<b>Обмен состоялся</b>\n\nВы получили:\n{_list(r.theirs)}",
+            texts.icon(*ICON)
+            + f"<b>Обмен состоялся</b>\n\nВы получили:\n{_list(r.theirs, r.their_coins)}",
             keyboards.trade_back(),
             visual="trade",
             cards=r.theirs,
@@ -393,7 +423,8 @@ async def on_ready(query: CallbackQuery, callback_data: TradeCb, sf, user: User)
         await _notify(
             query.bot,
             r.other,
-            f"<b>Обмен состоялся</b> — с {texts.name(r.me)}\n\nВы получили:\n{_list(r.mine)}",
+            f"<b>Обмен состоялся</b> — с {texts.name(r.me)}\n\n"
+            f"Вы получили:\n{_list(r.mine, r.my_coins)}",
             keyboards.trade_back(),
         )
         return

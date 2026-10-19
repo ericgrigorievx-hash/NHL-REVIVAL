@@ -15,6 +15,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 from hockey_bot.bot.rendering import INK, SECONDARY, asset_name, eyebrow, label
+from hockey_bot.game import economy
 from hockey_bot.paths import project_root
 
 GOLD, GOLD_SOFT = "#f3c95d", "#9a6e16"
@@ -103,7 +104,9 @@ def main() -> None:
     week_cards = [
         c
         for c in catalog["cards"]
-        if c["collection"] == "totw" and c["id"].endswith(f"_W{args.week}")
+        if c["collection"] == "totw"
+        and c["id"].endswith(f"_W{args.week}")
+        and c["id"] not in economy.RETIRED_TEMPLATES
     ]
     args.out.mkdir(parents=True, exist_ok=True)
     for league in ("KHL", "NHL"):

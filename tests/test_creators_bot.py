@@ -96,7 +96,7 @@ async def test_application_panel_tournament_and_giveaway(session_factory):
         post = tg.last(311)
         assert post.photo and "Регистрация: https://t.me/hockey_test_bot?start=t_" in post.text
         async with session_factory() as s:
-            t = await s.scalar(select(Tournament))
+            t = await s.scalar(select(Tournament).where(Tournament.kind == "creator"))
             creator = await s.scalar(select(Creator))
         assert t.creator_id == creator.id and t.size == 8
 

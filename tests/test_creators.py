@@ -618,6 +618,7 @@ class _T:
     )
     starts_at = NOW
     cancel_reason = None
+    kind = "creator"
 
 
 def _jpeg(data: bytes) -> bool:

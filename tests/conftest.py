@@ -21,6 +21,9 @@ TEST_DB = os.getenv("TEST_DATABASE_URL", "")
 GAME_TABLES = [
     "allstar_log",
     "allstar_claims",
+    "race_events",
+    "daily_matches",
+    "hunt_tokens",
     "notices",
     "giveaway_entries",
     "giveaways",
@@ -122,6 +125,7 @@ async def session_factory(engine):
         await conn.execute(text("DELETE FROM app_settings WHERE key LIKE 'hw\\_%'"))
         await conn.execute(text("DELETE FROM app_settings WHERE key LIKE 'creator%'"))
         await conn.execute(text("DELETE FROM app_settings WHERE key LIKE 'allstar%'"))
+        await conn.execute(text("DELETE FROM app_settings WHERE key LIKE 'hunt%'"))
         await conn.execute(text("UPDATE app_settings SET value = '{\"enabled\": true}'"))
     return create_session_factory(engine)
 

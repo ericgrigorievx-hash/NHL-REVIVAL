@@ -63,12 +63,16 @@ def end(now: datetime | None = None) -> datetime:
 
 
 def is_active(now: datetime) -> bool:
+    if not economy.CHAT_MESSAGE_EVENTS:  # message events are switched off
+        return False
     a, b, _ = _bounds(current(now))
     return a <= now < b
 
 
 def is_visible(now: datetime) -> bool:
     """Shown in the menu from the start until the grace period is over."""
+    if not economy.CHAT_MESSAGE_EVENTS:
+        return False
     a, _, c = _bounds(current(now))
     return a <= now < c
 

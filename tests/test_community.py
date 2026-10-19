@@ -16,6 +16,13 @@ from .test_game_services import new_player
 pytestmark = pytest.mark.db
 
 
+@pytest.fixture(autouse=True)
+def _message_mechanics_on(monkeypatch):
+    """The message-based mechanics are off in production (economy.CHAT_MESSAGE_EVENTS); the code
+    stays and these tests keep checking it."""
+    monkeypatch.setattr(economy, "CHAT_MESSAGE_EVENTS", True)
+
+
 async def test_total_steps_and_rewards(session_factory, monkeypatch):
     sf = session_factory
     ev = {

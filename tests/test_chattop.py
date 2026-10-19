@@ -15,6 +15,13 @@ from .test_game_services import new_player
 pytestmark = pytest.mark.db
 
 
+@pytest.fixture(autouse=True)
+def _message_mechanics_on(monkeypatch):
+    """The message-based mechanics are off in production (economy.CHAT_MESSAGE_TOP); the code
+    stays and these tests keep checking it."""
+    monkeypatch.setattr(economy, "CHAT_MESSAGE_TOP", True)
+
+
 async def test_top3_paid_once(session_factory):
     sf = session_factory
     ids = [await new_player(sf, 7400 + i) for i in range(5)]

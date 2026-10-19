@@ -1324,8 +1324,9 @@ def shop_text(view, waiting: int, now) -> str:
         )
         lines += [
             "",
-            icon("trophy", "🏆") + "<b>Team of the Week · Week 02</b> за монеты",
-            f"Любая карта второй недели на выбор: {promo['price']} {coins_word(promo['price'])}, "
+            icon("trophy", "🏆") + f"<b>Team of the Week · Week {promo['week']}</b> за монеты",
+            f"Любая карта {promo['week_ru']} на выбор: {promo['price']} "
+            f"{coins_word(promo['price'])}, "
             f"не больше {promo['limit']} на игрока ({left}) · до {ends:%d.%m}",
         ]
     lines += ["", "<b>Карты дня</b> · одинаковые для всех, видно до покупки"]

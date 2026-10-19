@@ -72,6 +72,33 @@ async def test_bundle_gives_exclusives_coins_and_theme_once(session_factory):
         )
 
 
+async def test_admin_command_twice_gives_the_bundle_once(session_factory):
+    from hockey_bot.game import admin
+
+    sf = session_factory
+    uid = await new_player(sf, 6702)
+    async with sf() as s, s.begin():
+        coins = (await s.get(User, uid)).coins
+        _, got = await admin.give_bs_bundle(s, 1, f"#{uid}")
+        assert got
+        _, again = await admin.give_bs_bundle(s, 1, f"#{uid}")
+        assert again == []
+    async with sf() as s:
+        assert (await s.get(User, uid)).coins == coins + economy.BS_BUNDLE_COINS
+
+
+async def test_admin_command_skips_a_bundle_sold_under_the_old_key(session_factory):
+    from hockey_bot.game import admin
+
+    sf = session_factory
+    uid = await new_player(sf, 6703)
+    async with sf() as s, s.begin():
+        user = await s.get(User, uid)
+        assert await bashkortostan.grant_bundle(s, user, "admin:77")
+        _, again = await admin.give_bs_bundle(s, 1, f"#{uid}")
+        assert again == []
+
+
 def test_sale_dates_are_utc_midnights_in_moscow():
     for value in economy.BS_BUNDLE_SALE:
         moment = datetime.fromisoformat(value).astimezone(UTC) + timedelta(hours=3)

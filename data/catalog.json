@@ -14875,6 +14875,357 @@
         "archive": "season_cards",
         "files": []
       }
+    },
+    {
+      "id": "totw:KHL_AVTOMOBILIST_SPRONG_W03",
+      "collection": "totw",
+      "league": "KHL",
+      "club": "AVTOMOBILIST",
+      "club_ru": "Автомобилист",
+      "first_name": "DANIEL",
+      "last_name": "SPRONG",
+      "number": 11,
+      "position": "LW",
+      "base_ovr": 76,
+      "stats": {
+        "SKT": 79,
+        "SHT": 79,
+        "PAS": 77,
+        "HND": 78,
+        "DEF": 70,
+        "PHY": 73
+      },
+      "has_photo": true,
+      "photo_key": "SPRONG",
+      "accent": "#0b0b0c",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "id": "totw:KHL_AVANGARD_MCLEOD_W03",
+      "collection": "totw",
+      "league": "KHL",
+      "club": "AVANGARD",
+      "club_ru": "Авангард",
+      "first_name": "MICHAEL",
+      "last_name": "MCLEOD",
+      "number": 9,
+      "position": "C",
+      "base_ovr": 76,
+      "stats": {
+        "SKT": 77,
+        "SHT": 77,
+        "PAS": 80,
+        "HND": 79,
+        "DEF": 73,
+        "PHY": 74
+      },
+      "has_photo": true,
+      "photo_key": "MCLEOD",
+      "accent": "#0b0b0c",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "id": "totw:KHL_SALAVAT_YULAEV_REMPAL_W03",
+      "collection": "totw",
+      "league": "KHL",
+      "club": "SALAVAT YULAEV",
+      "club_ru": "Салават Юлаев",
+      "first_name": "SHELDON",
+      "last_name": "REMPAL",
+      "number": null,
+      "position": "RW",
+      "base_ovr": 78,
+      "stats": {
+        "SKT": 81,
+        "SHT": 81,
+        "PAS": 79,
+        "HND": 80,
+        "DEF": 72,
+        "PHY": 75
+      },
+      "has_photo": true,
+      "photo_key": "REMPAL",
+      "accent": "#0b0b0c",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "id": "totw:KHL_SALAVAT_YULAEV_ZAGREBIN_W03",
+      "collection": "totw",
+      "league": "KHL",
+      "club": "SALAVAT YULAEV",
+      "club_ru": "Салават Юлаев",
+      "first_name": "MAXIM",
+      "last_name": "ZAGREBIN",
+      "number": null,
+      "position": "C",
+      "base_ovr": 76,
+      "stats": {
+        "SKT": 77,
+        "SHT": 77,
+        "PAS": 80,
+        "HND": 79,
+        "DEF": 73,
+        "PHY": 74
+      },
+      "has_photo": false,
+      "photo_key": null,
+      "accent": "#0b0b0c",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "id": "totw:KHL_METALLURG_OREKHOV_W03",
+      "collection": "totw",
+      "league": "KHL",
+      "club": "METALLURG",
+      "club_ru": "Металлург Мг",
+      "first_name": "VALERY",
+      "last_name": "OREKHOV",
+      "number": null,
+      "position": "D",
+      "base_ovr": 77,
+      "stats": {
+        "SKT": 76,
+        "SHT": 73,
+        "PAS": 78,
+        "HND": 75,
+        "DEF": 82,
+        "PHY": 81
+      },
+      "has_photo": false,
+      "photo_key": null,
+      "accent": "#0b0b0c",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "id": "totw:KHL_BARYS_SHUTOV_W03",
+      "collection": "totw",
+      "league": "KHL",
+      "club": "BARYS",
+      "club_ru": "Барыс",
+      "first_name": "ANDREI",
+      "last_name": "SHUTOV",
+      "number": null,
+      "position": "G",
+      "base_ovr": 77,
+      "stats": {
+        "SKT": 79,
+        "SHT": 78,
+        "PAS": 77,
+        "HND": 78,
+        "DEF": 76,
+        "PHY": 79
+      },
+      "has_photo": false,
+      "photo_key": null,
+      "accent": "#0b0b0c",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "id": "totw:NHL_FLORIDA_TKACHUK_W03",
+      "collection": "totw",
+      "league": "NHL",
+      "club": "FLORIDA",
+      "club_ru": "Флорида Пантерз",
+      "first_name": "BRADY",
+      "last_name": "TKACHUK",
+      "number": 8,
+      "position": "LW",
+      "base_ovr": 78,
+      "stats": {
+        "SKT": 81,
+        "SHT": 81,
+        "PAS": 79,
+        "HND": 80,
+        "DEF": 72,
+        "PHY": 75
+      },
+      "has_photo": true,
+      "photo_key": "TKACHUK",
+      "accent": "#0b0b0c",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "id": "totw:NHL_EDMONTON_MCDAVID_W03",
+      "collection": "totw",
+      "league": "NHL",
+      "club": "EDMONTON",
+      "club_ru": "Эдмонтон Ойлерз",
+      "first_name": "CONNOR",
+      "last_name": "MCDAVID",
+      "number": 97,
+      "position": "C",
+      "base_ovr": 77,
+      "stats": {
+        "SKT": 78,
+        "SHT": 78,
+        "PAS": 81,
+        "HND": 80,
+        "DEF": 74,
+        "PHY": 75
+      },
+      "has_photo": true,
+      "photo_key": "MCDAVID",
+      "accent": "#0b0b0c",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "id": "totw:NHL_VEGAS_STONE_W03",
+      "collection": "totw",
+      "league": "NHL",
+      "club": "VEGAS",
+      "club_ru": "Вегас Голден Найтс",
+      "first_name": "MARK",
+      "last_name": "STONE",
+      "number": 61,
+      "position": "RW",
+      "base_ovr": 77,
+      "stats": {
+        "SKT": 80,
+        "SHT": 80,
+        "PAS": 78,
+        "HND": 79,
+        "DEF": 71,
+        "PHY": 74
+      },
+      "has_photo": true,
+      "photo_key": "STONE",
+      "accent": "#0b0b0c",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "id": "totw:NHL_FLORIDA_JONES_W03",
+      "collection": "totw",
+      "league": "NHL",
+      "club": "FLORIDA",
+      "club_ru": "Флорида Пантерз",
+      "first_name": "SETH",
+      "last_name": "JONES",
+      "number": 3,
+      "position": "D",
+      "base_ovr": 77,
+      "stats": {
+        "SKT": 76,
+        "SHT": 73,
+        "PAS": 78,
+        "HND": 75,
+        "DEF": 82,
+        "PHY": 81
+      },
+      "has_photo": true,
+      "photo_key": "JONES",
+      "accent": "#0b0b0c",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "id": "totw:NHL_WINNIPEG_PIONK_W03",
+      "collection": "totw",
+      "league": "NHL",
+      "club": "WINNIPEG",
+      "club_ru": "Виннипег Джетс",
+      "first_name": "NEAL",
+      "last_name": "PIONK",
+      "number": 4,
+      "position": "D",
+      "base_ovr": 76,
+      "stats": {
+        "SKT": 75,
+        "SHT": 72,
+        "PAS": 77,
+        "HND": 74,
+        "DEF": 81,
+        "PHY": 80
+      },
+      "has_photo": true,
+      "photo_key": "PIONK",
+      "accent": "#0b0b0c",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "id": "totw:NHL_NY_ISLANDERS_SOROKIN_W03",
+      "collection": "totw",
+      "league": "NHL",
+      "club": "NY ISLANDERS",
+      "club_ru": "Нью-Йорк Айлендерс",
+      "first_name": "ILYA",
+      "last_name": "SOROKIN",
+      "number": 30,
+      "position": "G",
+      "base_ovr": 76,
+      "stats": {
+        "SKT": 78,
+        "SHT": 77,
+        "PAS": 76,
+        "HND": 77,
+        "DEF": 75,
+        "PHY": 78
+      },
+      "has_photo": true,
+      "photo_key": "SOROKIN",
+      "accent": "#0b0b0c",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "id": "totw:NHL_FLORIDA_REINHART_W03",
+      "collection": "totw",
+      "league": "NHL",
+      "club": "FLORIDA",
+      "club_ru": "Флорида Пантерз",
+      "first_name": "SAM",
+      "last_name": "REINHART",
+      "number": 13,
+      "position": "C",
+      "base_ovr": 78,
+      "stats": {
+        "SKT": 79,
+        "SHT": 79,
+        "PAS": 82,
+        "HND": 81,
+        "DEF": 75,
+        "PHY": 76
+      },
+      "has_photo": true,
+      "photo_key": "REINHART",
+      "accent": "#0b0b0c",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
     }
   ]
 }

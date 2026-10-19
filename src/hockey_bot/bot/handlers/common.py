@@ -217,7 +217,7 @@ SECTIONS = {
         + "<b>Играть ещё</b>\n\n"
         + "• <b>Вызвать друга</b> — товарищеский матч по ссылке.\n"
         + "• <b>Путь в Зал славы</b> — карьера с наградами за каждую ступень.\n"
-        + "• <b>Турниры креаторов</b> — сетки с призами от авторов.\n"
+        + "• <b>Турниры</b> — «Вечерний кубок FACEOFF» каждый день в 21:00 МСК и сетки креаторов.\n"
         + "• <b>События</b> — всё, что идёт сейчас.\n"
         + "• <b>История матчей</b> — ваши последние игры.",
         keyboards.play_more,
@@ -336,15 +336,64 @@ async def _profile_text(sf, user: User) -> str:
     return text
 
 
+async def _profile_kb(sf, user: User):
+    async with sf() as session:
+        fresh = await session.get(User, user.id)
+    return keyboards.profile(fresh.race_notify if fresh else True)
+
+
 @router.message(Command("profile"))
 async def cmd_profile(message: Message, sf, user: User) -> None:
-    await show(message, await _profile_text(sf, user), keyboards.back_to_menu(), visual="profile")
+    kb = await _profile_kb(sf, user)
+    await show(message, await _profile_text(sf, user), kb, visual="profile")
 
 
 @router.callback_query(MenuCb.filter(F.action == "profile"))
 async def on_profile(query: CallbackQuery, sf, user: User) -> None:
     await query.answer()
-    await show(query, await _profile_text(sf, user), keyboards.back_to_menu(), visual="profile")
+    kb = await _profile_kb(sf, user)
+    await show(query, await _profile_text(sf, user), kb, visual="profile")
+
+
+@router.callback_query(MenuCb.filter(F.action.in_({"race_toggle", "race_off"})))
+async def on_race_notices(query: CallbackQuery, callback_data: MenuCb, sf, user: User) -> None:
+    """«Уведомления о топе» in the profile; «Не присылать» under a notice."""
+    from hockey_bot.game import dayrace
+
+    async with sf() as session, session.begin():
+        fresh = await session.get(User, user.id, with_for_update=True)
+        if callback_data.action == "race_off":
+            fresh.race_notify = False
+            on = False
+        else:
+            on = await dayrace.toggle_notices(session, user.id)
+    await query.answer(
+        "Уведомления о топе дня включены" if on else "Больше не пришлём уведомления о топе дня"
+    )
+    if callback_data.action == "race_toggle":
+        await show(query, await _profile_text(sf, user), keyboards.profile(on), visual="profile")
+
+
+async def _day_top_text(sf, user: User) -> str:
+    from hockey_bot.bot import dayrace as race_bot
+    from hockey_bot.game import dayrace
+
+    day = dayrace.day_of(datetime.now(UTC))
+    async with sf() as session:
+        rows = await dayrace.standings(session, day)
+        me = await dayrace.place_of(session, day, user.id)
+    return race_bot.board_text(day, rows, me)
+
+
+@router.message(Command("daytop"))
+async def cmd_day_top(message: Message, sf, user: User) -> None:
+    await show(message, await _day_top_text(sf, user), keyboards.tops("top_day"), visual="list")
+
+
+@router.callback_query(MenuCb.filter(F.action == "top_day"))
+async def on_day_top(query: CallbackQuery, sf, user: User) -> None:
+    await query.answer()
+    await show(query, await _day_top_text(sf, user), keyboards.tops("top_day"), visual="list")
 
 
 async def _top_text(sf, user: User) -> str:

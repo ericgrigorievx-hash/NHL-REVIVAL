@@ -184,6 +184,25 @@ so the first decision wins. Services: `game/creators.py` (applications, support,
   into a giveaway. Creators also get the interface theme «Креатор» (art from
   `scripts/render_creator_theme.py`).
 
+## «Топ дня» по матчам
+
+`game/dayrace.py` counts matches per Moscow day in `daily_matches` (day, user_id, matches,
+reached_at). `rewards.finalize_match` calls `dayrace.on_match` for a granted (rewarded),
+non-friendly match that lasted `economy.RACE_MIN_MATCH_SECONDS`. A transaction-level advisory
+lock per day (`pg_advisory_xact_lock(7_700_000_000 + day ordinal)`) serialises the counter and
+the leader check; ties go to the earlier `reached_at`. A new leader is stored in `app_settings`
+(`race:leader:<day>`) and written to `race_events` (user ids without foreign keys: no row locks
+on other players inside finalize, so no deadlock with the players' row locks).
+`bot/dayrace.py` `RaceSync` (every 15 s) posts the current leader to `RACE_CHAT` at most once per
+`RACE_CHAT_COOLDOWN_MINUTES` (30) and sends personal notices to the top-`RACE_DM_TOP` (5) with at
+least `economy.RACE_MIN_MATCHES` (`users.race_notify`, `users.race_notified_at` cooldown
+`RACE_DM_COOLDOWN_MINUTES` (60), at most `RACE_DM_DAILY` (3) a day per player counted in
+`app_settings` `race:dms:<day>`, a pause between messages, 403 skipped). Neither the post nor the
+notices go out in the quiet hours `RACE_QUIET_FROM_MSK`–`RACE_QUIET_TO_MSK`; admins are never the
+announced leader. `dayrace.on_match` runs last in `finalize_match`, after every other row lock. `ChatTopSync` pays the top-3 by matches at 00:00 MSK through
+`dayrace.finish` (same `chattop_done:<day>` marker, paid once). The old message top and the
+message events stay in the code behind `economy.CHAT_MESSAGE_TOP` / `CHAT_MESSAGE_EVENTS`.
+
 ## Main menu
 
 `keyboards.main_menu` keeps nine buttons: play, the line, the collection, «Задания», the shop, one
@@ -200,9 +219,29 @@ reads.
 (every minute: expire claims after 48 h, offer the card to accepted claims once the player has
 5 rewarded ranked matches, a digest of new claims to moderators every 10 minutes);
 `bot/handlers/allstar.py` the screens and the moderators' commands. Tables `allstar_claims` and
-`allstar_log` (migration 0028). A claim leaves `pending` only through one
+`allstar_log` (migration 0030). A claim leaves `pending` only through one
 `UPDATE ... WHERE status = 'pending'`, so two moderators cannot decide it twice; the reward is
 `grant_once("allstar:<claim id>")` plus `add_card` (or `change_coins` with the same key). Player
 messages go through the notices outbox (`as_*` kinds, `notifier.send_notices`). The series lives in
 `data/allstar_cards.json` (`allstar.sync_cards` on start), collection `allstar` is in
 `TRADE_LOCKED_COLLECTIONS` and never `in_packs`.
+## Packs with chances and the daily cup
+
+`game/coinpacks.py` opens a pack for coins in one transaction under the player's row lock: the
+price is charged with the button's one-time key (`cpack:<user>:<key>`), each card is a roll of
+the tier by `economy.COIN_PACKS[kind]["odds"]`, then a card of `economy.PACK_TIERS[tier]`;
+`users.pack_pity` makes the PACK_PITY_EVERY-th pack without an elite card elite. Screen and
+purchase: `bot/handlers/coinpacks.py` (`CPackCb`).
+
+The daily FACEOFF cup is a `tournaments` row of kind `daily` without a creator (migration 0029:
+`creator_id` nullable, `kind`, `reminded_at`, a partial unique index on `starts_at` for daily
+cups). `tournaments.tick` calls `ensure_daily` (insert … on conflict do nothing) and sends
+`t_remind` to unconfirmed entrants DAILY_TOURNAMENT_REMIND_MINUTES before the start; `_finish`
+pays `DAILY_TOURNAMENT_PRIZES` by the number of players who started (`prize_table(players, "daily")`)
+and skips the host reward and report.
+
+`game/hunt.py` («Охота за элитой»): tokens in `hunt_tokens` (one row per player, upserted), every
+grant keyed with grant_once `hunt:<source>:<id>` (ranked win in `rewards.finalize_match`, the
+daily cup start and win in `tournaments`); steps are claimed once (`hunt:step:<n>`, free packs via
+`coinpacks.open_pack(..., free=True)`); `hunt.finish` (runner, after the end) rewards the top once
+behind the `hunt:finished` marker. Screen: `bot/handlers/hunt.py`.

@@ -74,15 +74,21 @@ PICKS: dict[str, tuple[str, int, str, int | None]] = {
     "pick75": ("Карта на выбор · до 75", 1, "default", 75),
     "bye5": ("Bye Bye Pack · 5 карт до 74", 5, "default", 74),
     "totw2": ("Team of the Week · Week 02 на выбор", 1, "totw", None),
+    "totw3": ("Team of the Week · Week 03 на выбор", 1, "totw", None),
 }
 # choices limited to the cards whose template id ends with this (one TOTW week of the collection)
-PICK_ID_SUFFIX = {"totw2": "_W02"}
+PICK_ID_SUFFIX = {"totw2": "_W02", "totw3": "_W03"}
+# Cards taken out of choices and rewards (kept in the catalog for players who already have them):
+# McDavid was TOTW in Week 01, Week 03 has Reinhart instead.
+RETIRED_TEMPLATES = frozenset({"totw:NHL_EDMONTON_MCDAVID_W03"})
 # Coin promo in the shop: one card of a TOTW week to choose, at most `limit` per player.
 TOTW_PROMO = {
-    "kind": "totw2",
+    "kind": "totw3",
+    "week": "03",
+    "week_ru": "третьей недели",
     "price": 5_000,
     "limit": 2,
-    "sale": ("2026-10-11T21:00:00+00:00", "2026-10-18T21:00:00+00:00"),  # 12.10 – 18.10 MSK
+    "sale": ("2026-10-18T21:00:00+00:00", "2026-10-25T21:00:00+00:00"),  # 19.10 – 25.10 MSK
 }
 # coin shop: type -> price
 # Prices of 12.10 (real players play ~3-10 matches a day, not 33): a choice up to 75 is ~4 days of
@@ -331,8 +337,21 @@ COMMUNITY_EVENTS: tuple[dict, ...] = (
         ),
     },
 )
-# Daily top-3 of our chat by messages (Moscow day). A message counts if it has 3+ characters
-# (or media) and comes CHAT_TOP_GAP_SECONDS after the author's previous counted one.
+# «Топ дня»: counted matches per Moscow day (game/dayrace.py). A match counts when the bot pays
+# its match reward (rewards.finalize_match `granted`), it is not a friendly one and it lasted at
+# least RACE_MIN_MATCH_SECONDS. Ties: the one who reached the number first is higher.
+# The top-3 get CHAT_TOP_REWARDS at 00:00 MSK (from RACE_MIN_MATCHES matches). Delivery of the
+# leader notices (chat id, cooldowns, quiet hours, on/off) is in config.Settings (RACE_* env).
+RACE_TOP_SIZE = 20
+RACE_MIN_MATCHES = 3
+RACE_MIN_MATCH_SECONDS = 20
+RACE_TITLES = {1: "Железный человек", 2: "Марафонец", 3: "Без выходных"}
+# The old message-based mechanics stay in the code behind these flags: the daily top by chat
+# messages and the community events (Bye Bye Packs style) are off.
+CHAT_MESSAGE_TOP = False
+CHAT_MESSAGE_EVENTS = False
+# Daily top-3 of our chat by messages (Moscow day, only with CHAT_MESSAGE_TOP). A message counts
+# if it has 3+ characters (or media) and comes CHAT_TOP_GAP_SECONDS after the previous one.
 CHAT_TOP_MIN_MESSAGES = 10
 CHAT_TOP_GAP_SECONDS = 15
 # place -> rewards (loot kinds)
@@ -1003,3 +1022,75 @@ ALLSTAR_REJECT_REASONS: dict[str, str] = {
 }
 ALLSTAR_NOTIFY_MINUTES = 10  # moderators get new claims in one message at most this often
 ALLSTAR_REMIND_DAYS = 2  # the second announcement, days before the end
+# --- Packs for coins with chances (paid only with coins, never with rubles or Stars) -----------
+# Every card of a pack is drawn by its own roll: first the tier by the pack's odds (shown to the
+# player in full), then a card of that tier. Pools are the usual pack cards by base OVR (stand-ins
+# until the pack series is drawn). Pity: a pack after PACK_PITY_EVERY - 1 packs in a row without
+# an elite card always has one; the counter is shown in the shop.
+PACK_TIERS: dict[str, tuple[str, str, int, int]] = {  # tier -> (title, collection, min, max OVR)
+    "common": ("обычная", "default", 65, 69),
+    "rare": ("редкая", "default", 70, 72),
+    "elite": ("элитная", "default", 73, 75),
+    "totw": ("Team of the Week", "totw", 0, 99),
+    "tots": ("Team of the Season", "tots", 0, 99),
+}
+COIN_PACKS: dict[str, dict] = {  # odds per card, in percent; they add up to 100
+    "common": {"title": "Обычный пак", "price": 450, "cards": 3,
+               "odds": {"common": 79.5, "rare": 18, "elite": 2, "totw": 0.5}},
+    "rare": {"title": "Редкий пак", "price": 1200, "cards": 3,
+             "odds": {"common": 38, "rare": 50, "elite": 10, "totw": 1.8, "tots": 0.2}},
+    "elite": {"title": "Элитный пак", "price": 3000, "cards": 3,
+              "odds": {"common": 0, "rare": 64, "elite": 30, "totw": 5, "tots": 1}},
+}  # fmt: skip
+PACK_PITY_TIER = "elite"
+PACK_PITY_EVERY = 10  # the 10th pack in a row without an elite (or better) card has one for sure
+
+
+# --- Daily tournament of FACEOFF (no creator): every day at 21:00 MSK, free --------------------
+DAILY_TOURNAMENT_HOUR_MSK = 21
+DAILY_TOURNAMENT_SIZE = 16
+DAILY_TOURNAMENT_RULE = "open"
+DAILY_TOURNAMENT_TITLE = "Вечерний кубок FACEOFF"
+DAILY_TOURNAMENT_REMIND_MINUTES = 10  # a reminder to every entrant before the start
+# (min players who started, places -> rewards), like TOURNAMENT_PRIZES: a small cup pays little,
+# so a few accounts cannot share the full prizes every evening
+DAILY_TOURNAMENT_PRIZES: tuple[tuple[int, dict[int, tuple[tuple[str, object], ...]]], ...] = (
+    (4, {1: (("coins", 600),), 2: (("coins", 300),)}),
+    (8, {1: (("coins", 1000),), 2: (("coins", 600),), 3: (("coins", 300),)}),
+    (
+        12,
+        {
+            1: (("coins", 1500), ("pack", "pick74")),
+            2: (("coins", 1000),),
+            3: (("coins", 600),),
+            5: (("coins", 300),),  # places 5–8
+        },
+    ),
+)
+
+
+# --- Event «Охота за элитой»: tokens for playing, steps with free packs, top-10 ------------------
+HUNT_TITLE = "Охота за элитой"
+HUNT_START = "2026-10-20T21:00:00+00:00"  # 21.10 00:00 MSK
+HUNT_END = "2026-10-27T21:00:00+00:00"  # 28.10 00:00 MSK (7 days)
+HUNT_POST_AT = "2026-10-21T09:00:00+00:00"  # the start post at 21.10 12:00 MSK, not at midnight
+HUNT_TOKENS_WIN = 1  # a rewarded ranked win
+HUNT_TOKENS_CUP = 3  # played in «Вечерний кубок FACEOFF»
+HUNT_TOKENS_CUP_WIN = 10  # won it
+# (tokens, reward kind, value): coins, or a free pack with chances (coin pack kind)
+HUNT_STEPS: tuple[tuple[int, str, object], ...] = (
+    (5, "coins", 300),
+    (15, "coin_pack", "common"),
+    (30, "coin_pack", "rare"),
+    (50, "coin_pack", "elite"),
+)
+HUNT_TOP = 10
+HUNT_TOP_REWARD: tuple[str, object] = ("card", "tots")  # a Team of the Season card to choose
+
+
+# Trades: card ↔ card or card ↔ coins (at least one card in a deal), no commission.
+TRADE_MAX_COINS = 20_000  # one side at most
+TRADE_COIN_STEPS = (100, 1000, 5000)  # buttons in the trade room
+# who may pay coins in a trade: no fresh accounts pouring their coins into a main one
+TRADE_COINS_MIN_MATCHES = 50
+TRADE_COINS_MIN_DAYS = 7

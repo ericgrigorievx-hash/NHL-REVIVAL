@@ -85,3 +85,49 @@ async def test_newcomers_do_not_get_old_posts(session_factory):
     bot.sent.clear()
     assert await announce.send_post(bot, sf, post) == (0, 0)  # a restart later: nothing new
     assert old != newcomer
+
+
+async def test_totw_posts_go_to_the_channel_only(session_factory, monkeypatch):
+    import re
+
+    from hockey_bot.game import economy
+
+    sf = session_factory
+    await new_player(sf, 7530)
+    khl, nhl = (p for p in announce.POSTS if p.code in ("totw3_khl", "totw3_nhl"))
+    for post in (khl, nhl):
+        text = post.text()
+        visible = re.sub(r"<[^>]+>", "", text)
+        assert len(visible) <= 1024  # a photo caption
+        bare = re.sub(r"<tg-emoji[^>]*>.*?</tg-emoji>", "", text)
+        assert not re.findall(r"[\U0001F000-\U0001FAFF☀-➿]", bare)
+
+    async def fake_sleep(seconds):
+        return None
+
+    monkeypatch.setattr(announce.asyncio, "sleep", fake_sleep)
+    bot = FakeBot()
+    assert await announce.send_post(bot, sf, khl) == (0, 0)
+    assert await announce.send_post(bot, sf, nhl) == (0, 0)
+    channel = economy.SOCIAL_CARDS["channel"][1]
+    assert [chat for chat, _ in bot.sent] == [channel, channel]  # no players, no chat
+    bot.sent.clear()
+    await announce.send_post(bot, sf, khl)
+    assert bot.sent == []  # once
+
+
+async def test_totw_posts_to_players_with_the_shop_button(session_factory, monkeypatch):
+    sf = session_factory
+    await new_player(sf, 7540)
+    khl, nhl = (p for p in announce.POSTS if p.code in ("totw3_khl_dm", "totw3_nhl_dm"))
+    assert khl.public_buttons is None and nhl.public_buttons is None  # players only
+    assert "packs" in khl.dm_buttons("nhlplay_bot")[0].callback_data
+
+    async def fake_sleep(seconds):
+        return None
+
+    monkeypatch.setattr(announce.asyncio, "sleep", fake_sleep)
+    bot = FakeBot()
+    assert (await announce.send_post(bot, sf, khl))[0] >= 1
+    assert (await announce.send_post(bot, sf, nhl))[0] >= 1
+    assert all(isinstance(chat, int) for chat, _ in bot.sent)  # no chat, no channel
