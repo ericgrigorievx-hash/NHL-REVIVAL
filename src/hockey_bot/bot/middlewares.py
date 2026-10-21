@@ -11,6 +11,7 @@ from aiogram import BaseMiddleware
 from aiogram.types import CallbackQuery, Message, TelegramObject
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from hockey_bot.game import support
 from hockey_bot.game.users import get_or_create_user
 
 log = logging.getLogger("hockey_bot.requests")
@@ -50,6 +51,11 @@ class UserMiddleware(BaseMiddleware):
             return None
         async with self.session_factory() as session, session.begin():
             user, created = await get_or_create_user(session, from_user.id, from_user.first_name)
+            if user.support_prompt_at is not None and support.leaves_prompt(
+                getattr(event, "text", None) if isinstance(event, Message) else None,
+                event.data if isinstance(event, CallbackQuery) else None,
+            ):
+                await support.cancel(session, user.id)
         if user.is_banned:
             if isinstance(event, CallbackQuery):
                 await event.answer("Доступ ограничен.", show_alert=True)

@@ -228,3 +228,33 @@ def test_collection_render_page_sizes(count):
     with Image.open(BytesIO(data)) as image:
         assert image.width == rendering.WIDTH
         assert 320 <= image.height < 2000
+
+
+async def test_screen_too_long_for_a_caption_is_sent_whole_as_text(monkeypatch):
+    from hockey_bot.bot import texts
+
+    bot = Bot("123456:TEST")
+    methods = []
+    render = AsyncMock(return_value=b"jpeg")
+    monkeypatch.setattr(presentation, "render", render)
+
+    async def request(bot, method, **kw):
+        methods.append(method)
+        return True
+
+    monkeypatch.setattr(bot.session, "make_request", request)
+    await presentation.show(target(bot), texts.HELP, keyboards.back_to_menu(), visual="help")
+    render.assert_not_called()
+    assert methods[-1].__api_method__ == "editMessageText"
+    assert "Звено — 6 карточек" in methods[-1].text
+    await bot.session.close()
+
+
+def test_goal_line_score_is_from_the_player_side():
+    from hockey_bot.bot import texts
+    from hockey_bot.sim.types import SimEvent
+
+    goal = SimEvent(7.6, "goal", Side.AWAY, "Sawchuk", score=(0, 1))
+    names = {Side.HOME: "Гоша", Side.AWAY: "Olga"}
+    assert texts.event_line(goal, Side.AWAY, names).endswith("(вы) — 1:0")
+    assert texts.event_line(goal, Side.HOME, names).endswith("(соперник) — 0:1")

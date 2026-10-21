@@ -92,5 +92,25 @@ async def test_support_through_bot(session_factory):
         # after the ticket, ordinary text is not a ticket anymore
         await p.send("привет")
         assert "Обращение" not in tg.last(8802).text
+        # leaving the prompt by another command or button: a later question is not a ticket
+        await p.send("/support")
+        await p.send("/shop")
+        await p.send("Чем отличаются НХЛ и КХЛ?")
+        assert "Обращение" not in tg.last(8802).text
+        await p.send("/support")
+        await p.send("/menu")
+        await p.send("ещё вопрос")
+        assert "Обращение" not in tg.last(8802).text
     finally:
         await runner.stop()
+
+
+def test_support_prompt_ends_on_other_actions():
+    assert support.leaves_prompt("/shop", None)
+    assert support.leaves_prompt("/start", None)
+    assert support.leaves_prompt(None, "m:play")
+    assert not support.leaves_prompt("Не пришёл пак", None)
+    assert not support.leaves_prompt("/cancel", None)
+    assert not support.leaves_prompt("/paysupport@hockey_test_bot", None)
+    assert not support.leaves_prompt("/start support", None)
+    assert not support.leaves_prompt(None, "m:support_cancel")

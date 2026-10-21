@@ -170,6 +170,8 @@ async def submit_decision(
     side = side_of(match, user_id)
     if match.status != "active":
         raise StaleAction("Матч уже завершён.")
+    if match.phase != "decide" and match.stage == stage:
+        raise StaleAction("Время на выбор вышло — тактика выбрана автоматически.")
     if match.phase != "decide" or match.stage != stage:
         raise StaleAction("Этот выбор уже неактуален: отрезок сменился.")
     inserted = await session.scalar(

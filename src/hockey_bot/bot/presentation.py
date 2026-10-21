@@ -49,6 +49,8 @@ async def show(target, text, markup=None, *, visual="screen", cards=None):
     previous = message.text or message.caption or ""
     if previous.startswith(("Матч #", "🏒 Матч #")):
         edit = False
+    if visual and rich_caption(text)[1] is None:
+        visual = None  # a photo caption would cut the screen; a text message keeps all of it
     key = screen_key(text, visual, cards) if visual else None
     media = _FILE_IDS.get(key) if key else None
     if media is None and visual:

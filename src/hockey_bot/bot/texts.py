@@ -328,7 +328,10 @@ def event_line(e: SimEvent, me: Side, names: dict[Side, str]) -> str:
             "3x3": " в овертайме",
             "6x5": " 6 на 5",
         }.get(e.strength or "", "")
-        score = f" — {e.score[0]}:{e.score[1]}" if e.score else ""
+        score = ""
+        if e.score:  # from the player's point of view, like the board header
+            a, b = (e.score[0], e.score[1]) if me is Side.HOME else (e.score[1], e.score[0])
+            score = f" — {a}:{b}"
         return f"{_clock(e.minute)} Гол{tag}. {who}{assists} ({team}){score}"
     if e.kind == "penalty":
         return f"{_clock(e.minute)} Удаление: {who} ({team}), 2 мин"
