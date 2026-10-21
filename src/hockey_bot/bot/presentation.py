@@ -49,14 +49,14 @@ async def show(target, text, markup=None, *, visual="screen", cards=None):
     previous = message.text or message.caption or ""
     if previous.startswith(("Матч #", "🏒 Матч #")):
         edit = False
-    if visual and rich_caption(text)[1] is None:
-        visual = None  # a photo caption would cut the screen; a text message keeps all of it
     key = screen_key(text, visual, cards) if visual else None
     media = _FILE_IDS.get(key) if key else None
     if media is None and visual:
         data = await render(text, visual, cards)
         media = BufferedInputFile(data, filename="nhl-revival.jpg") if data else None
     rendered = time.perf_counter()
+    if visual == "offer" and text.startswith("Акция: "):
+        text = text.partition("\n")[2]  # «Акция: <code>» only picks the picture
     cap, mode = rich_caption(text)
     try:
         if media:

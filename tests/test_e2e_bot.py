@@ -87,11 +87,14 @@ async def onboard(tg, dp, bot, tg_id: int, name: str, side_button: str) -> FakeP
         "/top",
         "/history",
         "/event",
-        "/help",
         "/themes",
     ):
         await p.send(command)
         assert tg.last(tg_id).photo, command
+    # the rules do not fit a photo caption: a text message with all of them
+    await p.send("/help")
+    assert not tg.last(tg_id).photo
+    assert "Звено — 6 карточек" in tg.last(tg_id).text
     return p
 
 
@@ -442,5 +445,20 @@ async def test_trade_partner_screen_follows_changes(session_factory):
         await boris.press_button("tr:give", tg.messages[(722, boris_room.message_id)])
         answer = await anna.press(old_anna, ready_data)
         assert answer and "изменились" in answer
+    finally:
+        await runner.stop()
+
+
+async def test_hand_made_start_links_still_offer_the_side(session_factory):
+    tg, bot, dp, runner, settings = await make_world(session_factory)
+    try:
+        for tg_id, payload in (
+            (7101, "ch_" + "A" * 60),
+            (7102, "ch_1:2:3"),
+            (7103, "ref_" + "9" * 70),
+        ):
+            p = FakePlayer(tg, dp, bot, tg_id, "Гость")
+            await p.send(f"/start {payload}")
+            assert tg.last(tg_id).find_button("Играть за НХЛ"), payload
     finally:
         await runner.stop()

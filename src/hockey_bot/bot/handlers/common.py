@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from datetime import UTC, datetime
 from html import escape
 
@@ -75,6 +76,8 @@ async def cmd_start(
 ) -> None:
     payload = (command.args or "").strip()
     token = payload[3:] if payload.startswith("ch_") else ""
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,32}", token):
+        token = ""  # a hand-made link must not break the side buttons (64-byte callback data)
     inviter_id = referrals.parse(payload)
     invited_by = None
     if inviter_id is not None:
@@ -314,13 +317,14 @@ async def on_friends(query: CallbackQuery, sf, user: User, bot_username: str) ->
 
 @router.message(Command("help"))
 async def cmd_help(message: Message) -> None:
-    await show(message, texts.HELP, keyboards.back_to_menu(), visual="help")
+    # The rules are longer than a photo caption, which would cut their start: plain text.
+    await show(message, texts.HELP, keyboards.back_to_menu(), visual=None)
 
 
 @router.callback_query(MenuCb.filter(F.action == "help"))
 async def on_help(query: CallbackQuery) -> None:
     await query.answer()
-    await show(query, texts.HELP, keyboards.back_to_menu())
+    await show(query, texts.HELP, keyboards.back_to_menu(), visual=None)
 
 
 async def _profile_text(sf, user: User) -> str:
