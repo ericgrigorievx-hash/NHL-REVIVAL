@@ -8,6 +8,9 @@ const NY_STYLES={
   ny2:{name:'New Year · Red & Gold',a:'#e8b04a',b:'#ffe3a1',ink:'#2a0508',bg:['#a4111d','#3c0308'],band:'#2a0508',stats:'#21050a',statInk:'#fff1d6',muted:'#e7b7a8',dark:true,tag:'HAPPY NEW YEAR',title:'Красное с золотом.',hint:'Глубокий красный, золотые шары на лентах из шапки, бант и искры.'},
   ny3:{name:'New Year · Midnight',a:'#ffd166',b:'#7fb4ff',ink:'#05091a',bg:['#0f1a3d','#03050f'],band:'#03050f',stats:'#060b1d',statInk:'#ffffff',muted:'#9aa7c8',dark:true,tag:'00:00',title:'Полночь.',hint:'Тёмно-синяя ночь, циферблат на 00:00, золотой салют и «2027» за игроком.'},
   ny4:{name:'New Year · Garland',a:'#ff4d5e',b:'#ffd166',ink:'#04140c',bg:['#0f3b26','#03110a'],band:'#04140c',stats:'#05170e',statInk:'#ffffff',muted:'#9cc5ad',dark:true,tag:'HOLIDAY LIGHTS',title:'Гирлянда.',hint:'Тёмная хвоя, гирлянда с цветными лампочками, еловые ветки и снег.'},
+  ny6:{name:'New Year · Ugly Sweater',a:'#e23b3b',b:'#f4ead2',ink:'#14301f',bg:['#c62f33','#8e1b20'],band:'#14301f',stats:'#14301f',statInk:'#f4ead2',muted:'#f2c9b8',dark:true,tag:'UGLY SWEATER',title:'Свитер с оленями.',hint:'Вязаный новогодний свитер: петли, зигзаги, пиксельные олени и снежинки.'},
+  ny7:{name:'New Year · Snow Globe',a:'#ffd88a',b:'#bfe6ff',ink:'#120a24',bg:['#2b1d52','#0b0718'],band:'#0b0718',stats:'#120a24',statInk:'#ffffff',muted:'#b7acd6',dark:true,tag:'SNOW GLOBE',title:'Снежный шар.',hint:'Игрок внутри стеклянного снежного шара: снег внутри, блики стекла поверх, золотая подставка.'},
+  ny8:{name:'New Year · Gift Wrap',a:'#ff4f8b',b:'#2fd1c5',ink:'#1b1030',bg:['#16b8ae','#0b6f78'],band:'#1b1030',stats:'#1b1030',statInk:'#ffffff',muted:'#c9f3ef',dark:true,tag:'OPEN ME',title:'Подарок.',hint:'Карточка-подарок: обёрточная бумага, атласная лента крест-накрест, большой бант и бирка.'},
   ny5:{name:'New Year · Northern Lights',a:'#5cf2b0',b:'#b48cff',ink:'#04121a',bg:['#0b2a3a','#02070d'],band:'#02070d',stats:'#04101a',statInk:'#ffffff',muted:'#9bc1cf',dark:true,tag:'OUTDOOR GAME',title:'Северное сияние.',hint:'Уличная коробка ночью: северное сияние, ели в снегу, прожекторы.'},
 };
 for(const [key,s] of Object.entries(NY_STYLES)){
@@ -58,6 +61,75 @@ function nyFrost(ctx,x,y,r,a0,a1,color,seed){const rnd=sRand(seed);ctx.save();ct
       ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(a+.7)*b,py+Math.sin(a+.7)*b);ctx.moveTo(px,py);ctx.lineTo(px+Math.cos(a-.7)*b,py+Math.sin(a-.7)*b);}ctx.stroke();}
   ctx.restore();}
 
+// --- Ugly Sweater: knit stitches and pixel motifs ------------------------------------------
+const NY_DEER=['..x.x.......','..xxx.......','...xx.......','...xxxxxxxx.','....xxxxxxxx','....xxxxxxx.','....x.x..x.x','....x.x..x.x'];
+const NY_FLAKE=['...x...','.x.x.x.','..xxx..','xxxxxxx','..xxx..','.x.x.x.','...x...'];
+function nyStitch(ctx,x,y,u,color){ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+u*.5,y+u*.9);ctx.lineTo(x+u*.5,y+u*.55);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(x+u,y);ctx.lineTo(x+u*.5,y+u*.9);ctx.lineTo(x+u*.5,y+u*.55);ctx.closePath();ctx.fill();}
+function nyKnitRow(ctx,y,u,color,shadow){for(let x=0;x<900;x+=u){nyStitch(ctx,x+1,y+1,u,shadow);nyStitch(ctx,x,y,u,color);}}
+function nyPixels(ctx,map,x,y,u,color,flip){ctx.fillStyle=color;map.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==='x'){const ii=flip?row.length-1-i:i;
+  ctx.fillRect(x+ii*u,y+j*u,u-1,u-1);}}));}
+function nySweater(ctx,s){
+  ctx.fillStyle=s.bg[0];ctx.fillRect(0,95,900,770);
+  const u=18,cream='#f4ead2',green='#1f6b3a',dark='#00000033';
+  for(let y=95;y<865;y+=u)nyKnitRow(ctx,y,u,(Math.floor((y-95)/u)%2)?'#cf3438':'#bf2c31',dark);
+  const band=(y,h,col)=>{ctx.fillStyle=col;ctx.fillRect(0,y,900,h);for(let yy=y;yy<y+h;yy+=u)nyKnitRow(ctx,yy,u,col,dark);};
+  band(150,72,green);band(700,72,green);
+  // zigzag cream on the green bands
+  for(const y0 of [150,700])for(let x=0;x<900;x+=u*2){nyStitch(ctx,x,y0+18,u,cream);nyStitch(ctx,x+u,y0+36,u,cream);}
+  for(let i=0;i<4;i++){nyPixels(ctx,NY_DEER,40+i*230,262,u*.9,cream,i%2);}
+  for(let i=0;i<5;i++)nyPixels(ctx,NY_FLAKE,30+i*190,500+(i%2)*60,u*.8,cream,false);
+  for(let i=0;i<5;i++)nyPixels(ctx,NY_FLAKE,120+i*190,600-(i%2)*40,u*.45,'#ffd166',false);
+  // a darker fold at the edges, like a real sweater
+  const g=ctx.createLinearGradient(0,0,900,0);g.addColorStop(0,'#00000055');g.addColorStop(.12,'#00000000');g.addColorStop(.88,'#00000000');g.addColorStop(1,'#00000055');ctx.fillStyle=g;ctx.fillRect(0,95,900,770);
+}
+// --- Snow Globe ---------------------------------------------------------------------------
+const NY_GLOBE={x:620,y:440,r:340};
+function nyGlobeBack(ctx,s){
+  const sky=ctx.createLinearGradient(0,95,0,865);sky.addColorStop(0,'#2b1d52');sky.addColorStop(1,'#0b0718');ctx.fillStyle=sky;ctx.fillRect(0,95,900,770);
+  const r0=sRand(71);ctx.fillStyle='#ffffff';for(let i=0;i<60;i++){ctx.globalAlpha=.2+r0()*.5;ctx.beginPath();ctx.arc(r0()*900,100+r0()*700,.8+r0()*1.4,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;
+  const {x,y,r}=NY_GLOBE;ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();
+  const g=ctx.createRadialGradient(x-r*.3,y-r*.4,r*.1,x,y,r);g.addColorStop(0,'#5b7fd6');g.addColorStop(.7,'#2a3a86');g.addColorStop(1,'#1a1f55');ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+  // a tiny snowy village at the bottom of the globe
+  ctx.fillStyle='#eef6ff';ctx.beginPath();ctx.ellipse(x,y+r*.82,r*1.05,r*.32,0,0,Math.PI*2);ctx.fill();
+  for(const [hx,hw,hh,col] of [[x-250,90,70,'#7a3b2e'],[x+170,110,84,'#2e4f7a'],[x+275,70,56,'#6b2e7a']]){const hy=y+r*.66;
+    ctx.fillStyle=col;ctx.fillRect(hx,hy-hh,hw,hh);ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(hx-10,hy-hh+4);ctx.lineTo(hx+hw/2,hy-hh-hw*.45);ctx.lineTo(hx+hw+10,hy-hh+4);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffd88a';ctx.fillRect(hx+hw*.35,hy-hh*.6,hw*.3,hh*.3);}
+  nyFir(ctx,x-150,y+r*.7,80,150,'#0f3a2a','#ffffff');nyFir(ctx,x+95,y+r*.72,60,110,'#0f3a2a','#ffffff');
+  nySnow(ctx,72,140,'#ffffff',y-r,y+r,3.2);ctx.restore();
+  // the gold base under the glass
+  const by=y+r*.86;const bg=ctx.createLinearGradient(0,by,0,by+90);bg.addColorStop(0,'#ffe2a3');bg.addColorStop(.5,'#c9913d');bg.addColorStop(1,'#6b4415');
+  ctx.fillStyle=bg;ctx.beginPath();ctx.moveTo(x-r*.72,by);ctx.lineTo(x+r*.72,by);ctx.lineTo(x+r*.86,by+90);ctx.lineTo(x-r*.86,by+90);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#fff3cf';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x-r*.74,by+16);ctx.lineTo(x+r*.74,by+16);ctx.stroke();
+}
+function nyGlobeGlass(ctx){
+  const {x,y,r}=NY_GLOBE;ctx.save();ctx.beginPath();ctx.rect(0,95,900,770);ctx.clip();
+  ctx.strokeStyle='#ffffff55';ctx.lineWidth=6;ctx.beginPath();ctx.arc(x,y,r,Math.PI*.82,Math.PI*2.18);ctx.stroke();
+  ctx.strokeStyle='#ffffff';ctx.lineCap='round';ctx.globalAlpha=.55;ctx.lineWidth=16;ctx.beginPath();ctx.arc(x,y,r-38,Math.PI*1.08,Math.PI*1.32);ctx.stroke();
+  ctx.globalAlpha=.35;ctx.lineWidth=9;ctx.beginPath();ctx.arc(x,y,r-70,Math.PI*1.12,Math.PI*1.2);ctx.stroke();
+  ctx.globalAlpha=.25;ctx.lineWidth=10;ctx.beginPath();ctx.arc(x,y,r-30,Math.PI*.05,Math.PI*.2);ctx.stroke();
+  ctx.globalAlpha=1;ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.clip();nySnow(ctx,73,45,'#ffffff',y-r,y+r*.6,3);ctx.restore();ctx.restore();
+}
+// --- Gift Wrap ----------------------------------------------------------------------------
+function nyWrapPaper(ctx,s){
+  ctx.fillStyle=s.bg[0];ctx.fillRect(0,95,900,770);
+  ctx.save();ctx.beginPath();ctx.rect(0,95,900,770);ctx.clip();ctx.translate(450,480);ctx.rotate(-Math.PI/7);
+  for(let i=-14;i<14;i++){ctx.fillStyle=i%2?'#13a79e':'#1cc4b8';ctx.fillRect(i*70,-900,70,1800);}
+  ctx.restore();
+  const r=sRand(81);for(let i=0;i<34;i++){const x=r()*900,y=110+r()*740;i%3?nySpark(ctx,x,y,8+r()*8,'#ffffffcc'):nySnowflake(ctx,x,y,14+r()*8,'#ffe9f2',3);}
+}
+function nyRibbon(ctx,s){
+  const vx=640,hy=520,w=78;
+  for(const [rx,ry,rw,rh] of [[vx-w/2,95,w,770],[0,hy-w/2,900,w]]){const g=rw>rh?ctx.createLinearGradient(0,ry,0,ry+rh):ctx.createLinearGradient(rx,0,rx+rw,0);
+    g.addColorStop(0,'#c21f5c');g.addColorStop(.35,s.a);g.addColorStop(.5,'#ffb3cf');g.addColorStop(.65,s.a);g.addColorStop(1,'#c21f5c');ctx.fillStyle=g;ctx.fillRect(rx,ry,rw,rh);}
+}
+function nyBow(ctx,s,x,y,k){ctx.save();ctx.translate(x,y);ctx.scale(k,k);ctx.shadowColor='#00000055';ctx.shadowBlur=18;ctx.shadowOffsetY=6;
+  const loop=(dir)=>{const g=ctx.createLinearGradient(0,-60,dir*150,60);g.addColorStop(0,'#ffb3cf');g.addColorStop(.5,s.a);g.addColorStop(1,'#a3134a');ctx.fillStyle=g;
+    ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(dir*60,-120,dir*190,-90,dir*150,0);ctx.bezierCurveTo(dir*190,90,dir*60,110,0,0);ctx.fill();};
+  loop(-1);loop(1);
+  for(const dir of [-1,1]){ctx.fillStyle='#d42a6a';ctx.beginPath();ctx.moveTo(-14*dir,10);ctx.lineTo(dir*70,150);ctx.lineTo(dir*40,140);ctx.lineTo(dir*28,170);ctx.lineTo(dir*-4,20);ctx.closePath();ctx.fill();}
+  ctx.shadowColor='transparent';const g=ctx.createRadialGradient(-8,-8,4,0,0,36);g.addColorStop(0,'#ffd1e1');g.addColorStop(1,'#c21f5c');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,0,36,30,0,0,Math.PI*2);ctx.fill();ctx.restore();}
+
 function drawNyMotif(ctx,theme){
   const s=nyS(),c=state.collection;ctx.save();ctx.beginPath();ctx.rect(0,95,900,770);ctx.clip();
   if(c==='ny1'){
@@ -91,6 +163,12 @@ function drawNyMotif(ctx,theme){
     for(const [y0,sag] of [[150,90],[420,110]]){ctx.strokeStyle='#123a26';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(320,y0);ctx.quadraticCurveTo(610,y0+sag*2,900,y0-20);ctx.stroke();
       for(let i=0;i<=10;i++){const t=i/10,x=(1-t)*(1-t)*320+2*(1-t)*t*610+t*t*900,y=(1-t)*(1-t)*y0+2*(1-t)*t*(y0+sag*2)+t*t*(y0-20);nyBulb(ctx,x,y,(t-.5)*.5,cols[k++%cols.length]);}}
     nySnow(ctx,13,110,'#ffffff',95,860,3);
+  }else if(c==='ny6'){
+    nySweater(ctx,s);
+  }else if(c==='ny7'){
+    nyGlobeBack(ctx,s);
+  }else if(c==='ny8'){
+    nyWrapPaper(ctx,s);nyRibbon(ctx,s);
   }else{
     const sky=ctx.createLinearGradient(0,95,0,860);sky.addColorStop(0,'#05101c');sky.addColorStop(1,'#0e2f40');ctx.fillStyle=sky;ctx.fillRect(0,95,900,770);
     // the northern lights: soft waving ribbons
@@ -121,10 +199,20 @@ function drawNyPlate(ctx,theme,level){
 }
 // In front of the player: the look's tag on a pill, like the Halloween one.
 function drawNyFront(ctx){
-  const s=nyS();ctx.save();ctx.translate(680,726);ctx.rotate(.018);ctx.shadowColor='#00000066';ctx.shadowBlur=18;ctx.shadowOffsetY=6;
+  const s=nyS();
+  if(state.collection==='ny7')nyGlobeGlass(ctx);
+  if(state.collection==='ny8'){nyBow(ctx,s,640,150,1);nyGiftTag(ctx,s);return;}
+  ctx.save();ctx.translate(680,726);ctx.rotate(.018);ctx.shadowColor='#00000066';ctx.shadowBlur=18;ctx.shadowOffsetY=6;
   const w=Math.max(220,s.tag.length*22+80);roundRect(ctx,-w/2,-36,w,72,36,s.dark?s.a:'#ffffff');ctx.shadowColor='transparent';
   nySnowflake(ctx,-w/2+40,0,16,s.dark?s.ink:s.a,3);drawText(ctx,s.tag,18,10,22,s.dark?s.ink:s.ink,w-100,'Termina','center');ctx.restore();
 }
+// The gift tag on a string instead of the pill: «TO / FROM».
+function nyGiftTag(ctx,s){ctx.save();ctx.translate(560,690);ctx.rotate(-.12);
+  ctx.strokeStyle='#ffd1e1';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-6,-30);ctx.bezierCurveTo(-40,-120,40,-160,80,-170);ctx.stroke();
+  ctx.shadowColor='#00000066';ctx.shadowBlur=16;ctx.shadowOffsetY=6;ctx.fillStyle='#fffaf0';
+  ctx.beginPath();ctx.moveTo(-30,-40);ctx.lineTo(230,-40);ctx.lineTo(230,60);ctx.lineTo(-30,60);ctx.lineTo(-70,10);ctx.closePath();ctx.fill();ctx.shadowColor='transparent';
+  ctx.fillStyle=s.b;ctx.beginPath();ctx.arc(-38,10,9,0,Math.PI*2);ctx.fill();
+  drawText(ctx,'TO: '+(state.lastName||'PLAYER').toUpperCase(),-8,0,19,s.ink,230);drawText(ctx,'FROM: FACEOFF · 2027',-8,38,15,'#c21f5c',230);ctx.restore();}
 // Snow lying on the edge of the name band, then the frame.
 function drawNyFrame(ctx){
   const s=nyS(),r=sRand(41);ctx.save();ctx.fillStyle='#ffffff';ctx.beginPath();ctx.moveTo(0,862);
