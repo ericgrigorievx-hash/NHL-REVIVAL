@@ -34,6 +34,7 @@ log = logging.getLogger(__name__)
 ADMIN_HELP = (
     "<b>Админ-команды</b>\n"
     "/bears — итоги розыгрыша мишек; /bears post — отправить их ещё раз\n"
+    "/ledger &lt;tg_id|#id&gt; — последние монеты, карты и выборы игрока (покупка не дошла?)\n"
     "/user &lt;tg_id|#id&gt; — карточка игрока\n"
     "/find_card &lt;фамилия&gt; — найти id карточки\n"
     "/give_card &lt;tg_id|#id&gt; &lt;card_id&gt; [уровень 0–5]\n"
@@ -253,6 +254,47 @@ def build_router(admin_ids: frozenset[int]) -> Router:
             await message.answer(exc.message)
             return
         await message.answer(starter_given_text(user.id, got))
+
+    @router.message(Command("ledger"))
+    async def cmd_ledger(message: Message, command: CommandObject, sf) -> None:
+        """/ledger <tg_id|#id> — last coin changes, cards and choices of a player."""
+        from hockey_bot.game.packs import pack_name
+
+        ref = (command.args or "").strip().split()[:1]
+        if not ref:
+            await message.answer("Формат: /ledger &lt;tg_id|#id&gt;")
+            return
+        try:
+            async with sf() as s:
+                a = await admin.activity(s, ref[0])
+        except GameError as exc:
+            await message.answer(exc.message)
+            return
+        msk = timedelta(hours=3)
+        lines = [
+            f"<b>{escape(a.user.display_name)}</b> · #{a.user.id} · tg {a.user.tg_id}",
+            f"Монеты сейчас: {a.user.coins}",
+            "",
+            "<b>Монеты</b> (последние):",
+        ]
+        for r in a.ledger:
+            lines.append(
+                f"{(r.created_at + msk):%d.%m %H:%M} {r.delta:+} → {r.balance_after} · "
+                f"{escape(r.reason)} · {escape((r.source_key or '')[:40])}"
+            )
+        lines += ["", "<b>Карты</b> (последние):"]
+        for c, t in a.cards:
+            lines.append(
+                f"{(c.created_at + msk):%d.%m %H:%M} {escape(t.last_name.title())} {t.base_ovr} · "
+                f"{escape(t.collection)} · {escape(c.source)}"
+            )
+        lines += ["", "<b>Выборы</b> (последние):"]
+        for pk in a.packs:
+            lines.append(
+                f"#{pk.id} {escape(pack_name(pk.pack_type))} · {pk.status} · "
+                f"{escape((pk.source_key or '')[:40])}"
+            )
+        await message.answer("\n".join(lines)[:4000])
 
     @router.message(Command("bears"))
     async def cmd_bears(message: Message, command: CommandObject, sf) -> None:

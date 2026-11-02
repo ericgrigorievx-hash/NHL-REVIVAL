@@ -3,6 +3,7 @@
 All notable user-visible changes are recorded here.
 
 ## Unreleased
+- Admin /ledger <tg_id|#id>: the player's last coin changes (with reason and key), last cards (with source) and last choices — to check «I bought it and got nothing» without the database.
 - «Буст чата»: the card of the last step is Kirill Kaprizov 81 (collection «Буст чата», untradable, Card Studio «Chat Boost · Leather Book» — the leather album look without the fire). Only players with at least one counted message in the chat during the event get it; one who first writes after the step gets it then, with a message. Coins and FACEOFF+ of the step stay for everyone.
 - Ивент чата «Буст чата» is back on: 50 000 messages in @nhl_card from 01.11 15:00 MSK to 15.11, eleven steps for every player of the bot: 300 coins at 1 000, FACEOFF+ for 3 days at 2 500, then choices, coins, First Line, TOTW, a card up to 74 and at 50 000 the exclusive card of the event, 3000 coins and FACEOFF+ for 7 days. The reward lists keep their commas (the thousands separator no longer ate them) and day counts are declined.
 - Admin /bears: the bear draw (winners with Telegram ids, entrants); /bears post sends the result to the channel and the admins again and says where it was not delivered. A failed result post is logged now (a closed chat was silent).

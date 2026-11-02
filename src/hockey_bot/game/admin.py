@@ -8,7 +8,16 @@ from typing import Any
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from hockey_bot.db.models import AdminAction, CardTemplate, Match, RewardGrant, User, UserCard
+from hockey_bot.db.models import (
+    AdminAction,
+    CardTemplate,
+    CoinLedger,
+    Match,
+    Pack,
+    RewardGrant,
+    User,
+    UserCard,
+)
 from hockey_bot.game.cards import OwnedCard, add_card
 from hockey_bot.game.errors import GameError, NotFound
 from hockey_bot.game.ledger import change_coins, lock_user
@@ -110,6 +119,42 @@ async def user_info(session: AsyncSession, ref: str) -> UserInfo:
         select(func.count()).select_from(UserCard).where(UserCard.user_id == user.id)
     )
     return UserInfo(user, int(cards or 0))
+
+
+@dataclass(frozen=True, slots=True)
+class Activity:
+    user: User
+    ledger: list[CoinLedger]
+    cards: list[tuple[UserCard, CardTemplate]]
+    packs: list[Pack]
+
+
+async def activity(session: AsyncSession, ref: str, limit: int = 15) -> Activity:
+    """The last coin changes, cards and choices of a player (support: «bought it, got nothing»)."""
+    user = await find_user(session, ref)
+    ledger = (
+        await session.scalars(
+            select(CoinLedger)
+            .where(CoinLedger.user_id == user.id)
+            .order_by(CoinLedger.id.desc())
+            .limit(limit)
+        )
+    ).all()
+    cards = (
+        await session.execute(
+            select(UserCard, CardTemplate)
+            .join(CardTemplate, CardTemplate.id == UserCard.template_id)
+            .where(UserCard.user_id == user.id)
+            .order_by(UserCard.id.desc())
+            .limit(limit)
+        )
+    ).all()
+    packs = (
+        await session.scalars(
+            select(Pack).where(Pack.user_id == user.id).order_by(Pack.id.desc()).limit(8)
+        )
+    ).all()
+    return Activity(user, list(ledger), [tuple(r) for r in cards], list(packs))
 
 
 async def toggle_matchmaking(session: AsyncSession, admin_tg_id: int, enabled: bool) -> None:
