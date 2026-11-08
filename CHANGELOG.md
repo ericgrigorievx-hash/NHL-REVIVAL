@@ -3,6 +3,7 @@
 All notable user-visible changes are recorded here.
 
 ## Unreleased
+- Read-only statistics API for the owner: /api/admin/report (the /stats and /ad reports as JSON) and /api/admin/sql (one read-only query), on only with STATS_API_TOKEN and a Bearer token.
 - Admin /ad <время МСК> [расход ₽] (/ad 12:00 1500, /ad 08.11 12:00): what an ad brought since a moment — new players (without a friend's link or a promo code, by a link, by a code), how many picked a league, played a match, played 3+, came back the next day; what the new players bought from the seller (₽ at today's prices) and in Stars, all sales of the window; with the cost — the price of a player and of one who played, and the payback in %. Admin /salavat_check <ник|tg_id|#id>: the «Земля Салавата» wins of a player, whether he took Khusnutdinov (and when) or can still take him, and whether the card is in his collection.
 - A greeting in our chat @nhl_card for everyone who joins: their names, what FACEOFF is, the start bonus (6 cards, 300 coins, a free pack after three matches), the running event, a button «Играть в FACEOFF» into the bot. People joining together get one greeting; the previous greeting is removed, so at most one hangs in the chat; bots joining are skipped.
 - FACEOFF team card for Yukito: Josh Ho-Sang (Salavat Yulaev) — Tester 78. Admin /elite_stats: how many joined «Элита FACEOFF», how many have the pink avatar now (the shared count), hearts earned and spent, reached goals, the top-5.

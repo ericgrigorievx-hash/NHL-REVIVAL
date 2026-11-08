@@ -66,6 +66,75 @@ def _routes(app: web.Application, sf, settings, bot) -> None:
 
     app.router.add_get("/check", check_page)
     app.router.add_post("/api/check", check_api)
+    if settings is not None and settings.stats_api_token:
+        _admin_api(app, sf, settings.stats_api_token)
+
+
+def _admin_api(app: web.Application, sf, token: str) -> None:
+    """Read-only statistics for the owner's tools: /api/admin/report and /api/admin/sql.
+
+    Authorization: Bearer <STATS_API_TOKEN>. Nothing here writes; SQL runs in a READ ONLY
+    transaction. Logs carry the path only, never the query or the data.
+    """
+    import dataclasses
+    import hmac
+    import json
+
+    from sqlalchemy.exc import DBAPIError
+
+    from hockey_bot.game import stats
+    from hockey_bot.game.errors import GameError
+    from hockey_bot.game.rewards import day_start
+
+    expected = f"Bearer {token}".encode()
+
+    def allowed(request: web.Request) -> bool:
+        return hmac.compare_digest(request.headers.get("Authorization", "").encode(), expected)
+
+    def dump(data, status: int = 200) -> web.Response:
+        return web.json_response(
+            data, status=status, dumps=lambda d: json.dumps(d, default=str, ensure_ascii=False)
+        )
+
+    async def report(request: web.Request) -> web.Response:
+        if not allowed(request):
+            return web.Response(status=404)
+        now = datetime.now(UTC)
+        raw_cost = request.query.get("cost", "")
+        try:
+            since = (
+                stats.parse_since(request.query["since"], now)
+                if "since" in request.query
+                else day_start(now)
+            )
+        except GameError as exc:
+            return dump({"error": exc.message}, 400)
+        cost = int(raw_cost) if raw_cost.isdigit() else None
+        async with sf() as session:
+            day = await stats.day_report(session, since)
+            ad = await stats.ad_report(session, since, cost)
+        log.info("admin api report")
+        return dump({"since": since, "day": dataclasses.asdict(day), "ad": dataclasses.asdict(ad)})
+
+    async def sql(request: web.Request) -> web.Response:
+        if not allowed(request):
+            return web.Response(status=404)
+        try:
+            query = str((await request.json())["sql"])
+        except (ValueError, KeyError, TypeError):
+            return dump({"error": 'body must be JSON {"sql": "..."}'}, 400)
+        try:
+            async with sf() as session:
+                result = await stats.readonly_sql(session, query)
+        except GameError as exc:
+            return dump({"error": exc.message}, 400)
+        except DBAPIError as exc:
+            return dump({"error": str(exc.orig).splitlines()[0][:500]}, 400)
+        log.info("admin api sql")
+        return dump(dataclasses.asdict(result))
+
+    app.router.add_get("/api/admin/report", report)
+    app.router.add_post("/api/admin/sql", sql)
 
 
 def build_app(sf=None, settings=None, bot=None) -> web.Application:

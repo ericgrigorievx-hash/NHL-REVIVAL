@@ -36,6 +36,16 @@ NHL/KHL card artwork. Its distributable files live in `card-studio/dist/` and re
 step, backend, database or secrets. The editor is not imported by the bot and is not part of
 the Railway runtime; its output can be prepared separately for catalog and render-asset flows.
 
+## Statistics API (read-only)
+
+The bot's web server (`bot/web.py`, port `PORT`) serves `/api/admin/report` (GET, `since` in
+MSK as for `/ad`, optional `cost`: the `/stats` day report and the `/ad` report as JSON) and
+`/api/admin/sql` (POST `{"sql": "..."}`), only when `STATS_API_TOKEN` is set and only with
+`Authorization: Bearer <token>` (anything else gets 404). SQL runs through
+`game/stats.readonly_sql`: one statement, a `READ ONLY` transaction that is always rolled back,
+a 15 s timeout, at most 1000 rows. It is for the owner's tools (and an assistant with the token
+in its environment); rotate the token in the Railway variables to cut access.
+
 ## Match lifecycle
 
 Each match row stores `phase` (`decide` → `playback` → `decide` … → `done`), `stage`

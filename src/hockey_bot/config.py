@@ -64,6 +64,8 @@ class Settings:
     matchmaking_timeout_seconds: float = 90.0
     public_url: str = ""  # site with documents, e.g. https://faceoff.up.railway.app
     web_port: int = 0  # 0 = no web server
+    # read-only statistics over HTTPS (/api/admin/*), Bearer token; empty = the API is off
+    stats_api_token: str = field(default="", repr=False)
     bot_after_seconds: float = 20.0  # a bot opponent joins after 20–32 s; 0 = off
     challenge_ttl_minutes: int = 30
 
@@ -134,6 +136,7 @@ def load_settings() -> Settings:
         bot_after_seconds=_float("BOT_AFTER_SECONDS", 20.0),
         public_url=getenv("PUBLIC_URL", "").strip(),
         web_port=_int("PORT", 0),
+        stats_api_token=getenv("STATS_API_TOKEN", "").strip(),
         challenge_ttl_minutes=_int("CHALLENGE_TTL_MINUTES", 30),
         daily_rewarded_matches=_int("DAILY_REWARDED_MATCHES", 0),
         same_opponent_daily_rewarded=_int("SAME_OPPONENT_DAILY_REWARDED", 3),

@@ -374,3 +374,40 @@ async def ad_report(session: AsyncSession, since: datetime, cost: int | None = N
         stars=stars,
         new_stars=new_stars,
     )
+
+
+# --- read-only SQL for the statistics API -------------------------------------------------------
+
+SQL_MAX_ROWS = 1000
+SQL_TIMEOUT_MS = 15000
+
+
+@dataclass(frozen=True, slots=True)
+class SqlResult:
+    columns: list[str]
+    rows: list[list]
+    truncated: bool
+
+
+async def readonly_sql(session: AsyncSession, query: str) -> SqlResult:
+    """One SELECT-like statement in a READ ONLY transaction with a timeout; never commits.
+
+    PostgreSQL itself refuses any write in a read-only transaction (also inside a CTE or a
+    function), and asyncpg runs one statement per call, so «...; DELETE» is refused too.
+    """
+    from sqlalchemy import text
+
+    query = query.strip().rstrip(";").strip()
+    if not query:
+        raise GameError("Пустой запрос.")
+    try:  # the session begins a transaction by itself; it is always rolled back
+        await session.execute(text("SET TRANSACTION READ ONLY"))
+        await session.execute(text(f"SET LOCAL statement_timeout = {SQL_TIMEOUT_MS}"))
+        # a query takes the snapshot: after it «SET TRANSACTION READ WRITE» is refused
+        await session.execute(text("SELECT 1"))
+        result = await session.execute(text(query))
+        columns = list(result.keys()) if result.returns_rows else []
+        rows = [list(r) for r in result.fetchmany(SQL_MAX_ROWS + 1)] if result.returns_rows else []
+    finally:
+        await session.rollback()
+    return SqlResult(columns, rows[:SQL_MAX_ROWS], len(rows) > SQL_MAX_ROWS)
