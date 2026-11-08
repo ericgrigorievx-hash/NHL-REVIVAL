@@ -90,6 +90,42 @@ async def claim(session: AsyncSession, user: User, now: datetime) -> str:
     return got.text if got else economy.BS_EVENT_CARD
 
 
+@dataclass(frozen=True, slots=True)
+class AdminCheck:
+    user: User
+    wins: int  # rewarded wins in the window, not capped
+    need: int
+    claimed_at: datetime | None
+    has_card: bool  # the event card is in the collection now (it could be traded away)
+
+
+async def admin_check(session: AsyncSession, ref: str) -> list[AdminCheck]:
+    """/salavat_check: the event wins and the claim of players found by id or nick. Read-only."""
+    from hockey_bot.db.models import UserCard
+    from hockey_bot.game.admin import find_users
+
+    out = []
+    for user in await find_users(session, ref):
+        claimed_at = await session.scalar(
+            select(RewardGrant.created_at).where(
+                RewardGrant.user_id == user.id, RewardGrant.source_key == CLAIM_KEY
+            )
+        )
+        has_card = (
+            await session.scalar(
+                select(UserCard.id)
+                .where(UserCard.user_id == user.id, UserCard.template_id == economy.BS_EVENT_CARD)
+                .limit(1)
+            )
+        ) is not None
+        out.append(
+            AdminCheck(
+                user, await _wins(session, user.id), economy.BS_EVENT_WINS, claimed_at, has_card
+            )
+        )
+    return out
+
+
 def bundle_state(now: datetime | None = None) -> str:
     """soon | on | over for the bundle sale."""
     now = now or datetime.now(UTC)

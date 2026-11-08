@@ -59,6 +59,8 @@ ADMIN_HELP = (
     "/give_sp &lt;tg_id|#id&gt; &lt;шестерёнки&gt; &lt;чертежи&gt; — для теста\n"
     "/give_pack &lt;tg_id|#id&gt; &lt;single|standard|pick72|pick75|pick:коллекция&gt; — выдать карты на выбор\n"
     "/stats [дни] — статистика бота за сегодня или за N дней\n"
+    "/ad &lt;время МСК&gt; [расход ₽] — приток с момента рекламы: /ad 12:00 1500, /ad 08.11 12:00\n"
+    "/salavat_check &lt;ник|tg_id|#id&gt; — победы в «Земле Салавата» и забрал ли Хуснутдинова\n"
     "/promo_stats — промокоды блогеров: активации и ссылки\n"
     "/contest_stats — розыгрыш с партнёром: участники и билеты\n"
     "/creators_admin — креаторы, заявки и команды для них\n"
@@ -309,6 +311,41 @@ def build_router(admin_ids: frozenset[int]) -> Router:
         async with sf() as s:
             report = await stats.day_report(s, since)
         await show(message, texts.admin_stats_text(report, days), None, visual="admin_stats")
+
+    @router.message(Command("ad"))
+    async def cmd_ad(message: Message, command: CommandObject, sf) -> None:
+        """/ad 12:00 [1500] — the players who came since 12:00 MSK today and the payback."""
+        from hockey_bot.bot import texts
+        from hockey_bot.game import stats
+
+        async def do():
+            parts = (command.args or "").split()
+            cost = None
+            if len(parts) > 1:
+                last = parts[-1].lower().rstrip("₽р").removesuffix("руб").rstrip(".")
+                if last.isdigit() and int(last) > 23:  # an hour is at most 23
+                    cost, parts = int(last), parts[:-1]
+            since = stats.parse_since(" ".join(parts), datetime.now(UTC))
+            async with sf() as s:
+                report = await stats.ad_report(s, since, cost)
+            return texts.admin_ad_text(report)
+
+        await run(message, do)
+
+    @router.message(Command("salavat_check"))
+    async def cmd_salavat_check(message: Message, command: CommandObject, sf) -> None:
+        from hockey_bot.bot import texts
+        from hockey_bot.game import bashkortostan
+
+        async def do():
+            ref = (command.args or "").strip()
+            if not ref:
+                raise GameError("Укажите ник, Telegram ID или #id: /salavat_check treezy")
+            async with sf() as s:
+                rows = await bashkortostan.admin_check(s, ref)
+            return texts.admin_salavat_check_text(rows)
+
+        await run(message, do)
 
     @router.message(Command("contest_stats"))
     async def cmd_contest_stats(message: Message, sf) -> None:

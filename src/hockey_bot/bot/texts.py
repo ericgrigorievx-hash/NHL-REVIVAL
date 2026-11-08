@@ -1723,6 +1723,86 @@ def admin_stats_text(report, days: int) -> str:
     return "\n".join(lines)
 
 
+SALE_TITLES = {
+    "give_starter": "Стартовый набор",
+    "give_bs_bundle": "Земля Салавата",
+    "give_hw_bundle": "Набор Хэллоуина",
+    "give_sp_bundle": "Стимпанк",
+    "give_pass": "Pass+",
+    "give_pass_boost": "Рывок",
+}
+
+
+def _pct(part: int, whole: int) -> str:
+    return f"{round(100 * part / whole)} %" if whole else "—"
+
+
+def admin_ad_text(report) -> str:
+    """/ad: who came since a moment, what they did and paid; the payback if the cost is given."""
+    since = report.since + timedelta(hours=economy.DAILY_RESET_UTC_OFFSET_HOURS)
+    n = report.new
+    organic = n - report.by_referral - report.by_promo
+    lines = [
+        icon("top", "📊") + "<b>Реклама · приток</b>",
+        f"с {since:%d.%m %H:%M} МСК",
+        "",
+        f"Новых игроков: <b>{_n(n)}</b>",
+        f"Без ссылки друга и промокода: {_n(max(organic, 0))}"
+        f" · по ссылке друга: {_n(report.by_referral)} · по промокоду: {_n(report.by_promo)}",
+        "",
+        f"Выбрали лигу: {_n(report.chose_side)} ({_pct(report.chose_side, n)})",
+        f"Сыграли матч: {_n(report.played)} ({_pct(report.played, n)})",
+        f"Сыграли 3+: {_n(report.played3)} ({_pct(report.played3, n)})",
+        f"Вернулись на следующий день: {_n(report.came_back)} ({_pct(report.came_back, n)})",
+        "",
+        f"Купили из новых: {_n(report.new_buyers)} · {_n(report.new_rub)} ₽",
+    ]
+    if report.new_stars:
+        lines.append(f"Звёзд от новых: {_n(report.new_stars)}")
+    if report.sales:
+        sold = " · ".join(
+            f"{SALE_TITLES.get(a, a)} {k} ({_n(rub)} ₽)" for a, k, rub in report.sales
+        )
+        total = sum(rub for _, _, rub in report.sales)
+        lines += ["", f"Все продажи за это время: {_n(total)} ₽", sold]
+    if report.stars:
+        lines.append(f"Звёзд за это время: {_n(report.stars)}")
+    if report.cost:
+        lines += [
+            "",
+            f"Расход: {_n(report.cost)} ₽",
+            f"Цена игрока: {_n(round(report.cost / n)) + ' ₽' if n else '—'}"
+            f" · цена сыгравшего: {_n(round(report.cost / report.played)) + ' ₽' if report.played else '—'}",
+            f"Окупилось продажами новым: {_pct(report.new_rub, report.cost)}",
+        ]
+    lines += [
+        "",
+        "<i>Продажи — по выдачам продавца, по сегодняшним ценам; Звёзды — по оплатам.</i>",
+    ]
+    return "\n".join(lines)
+
+
+def admin_salavat_check_text(rows) -> str:
+    """/salavat_check: the «Земля Салавата» wins and claim of the players found."""
+    out = []
+    for r in rows:
+        u = r.user
+        if r.claimed_at:
+            state = f"забрал {r.claimed_at + timedelta(hours=3):%d.%m %H:%M} МСК"
+        elif r.wins >= r.need:
+            state = "может забрать: /salavat → кнопка"
+        else:
+            state = f"не хватает {r.need - r.wins} побед"
+        card = "есть" if r.has_card else "нет"
+        out.append(
+            f"#{u.id} · tg {u.tg_id} · {escape(u.display_name)}\n"
+            f"Победы в ивенте: {min(r.wins, r.need)}/{r.need}"
+            + (f" (всего {r.wins})" if r.wins > r.need else "")
+            + f" · {state}\nКарта Хуснутдинова в коллекции: {card}"
+        )
+    return "\n\n".join(out)
+
+
 # --- «Trick or Treating» (31.10) ----------------------------------------------------------------
 
 TRICK_RULES = (

@@ -165,3 +165,29 @@ async def test_khusnutdinov_for_25_rewarded_wins_once(session_factory):
             )
         ).all()
         assert len(n) == 1
+
+
+@pytest.mark.db
+async def test_admin_check_finds_by_nick_and_shows_wins_and_claim(session_factory):
+    from sqlalchemy import update
+
+    from hockey_bot.game.ledger import grant_once
+
+    sf = session_factory
+    uid = await new_player(sf, 6703)
+    now = datetime.now(UTC)
+    async with sf() as s, s.begin():
+        await s.execute(update(User).where(User.id == uid).values(display_name="Treezy"))
+        for i in range(economy.BS_EVENT_WINS + 2):
+            await grant_once(s, uid, f"match:c{i}", {"won": True})
+    async with sf() as s:
+        (row,) = await bashkortostan.admin_check(s, "treez")
+    assert (row.wins, row.claimed_at, row.has_card) == (economy.BS_EVENT_WINS + 2, None, False)
+    text = texts.admin_salavat_check_text([row])
+    assert "Treezy" in text and "25/25 (всего 27)" in text and "может забрать" in text
+    async with sf() as s, s.begin():
+        await bashkortostan.claim(s, await s.get(User, uid), now)
+    async with sf() as s:
+        (row,) = await bashkortostan.admin_check(s, "6703")
+    assert row.claimed_at is not None and row.has_card
+    assert "забрал" in texts.admin_salavat_check_text([row])

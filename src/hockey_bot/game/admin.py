@@ -45,6 +45,26 @@ async def find_user(session: AsyncSession, ref: str) -> User:
     return user
 
 
+async def find_users(session: AsyncSession, ref: str, limit: int = 10) -> list[User]:
+    """`ref` as in find_user, or a part of the display name (case-insensitive), for lookups only."""
+    ref = ref.strip()
+    if ref.startswith("#") or ref.lstrip("-").isdigit():
+        return [await find_user(session, ref)]
+    if len(ref) < 2:
+        raise GameError("Укажите ник (от 2 букв), Telegram ID или #внутренний_id.")
+    users = (
+        await session.scalars(
+            select(User)
+            .where(User.display_name.ilike(f"%{ref}%"), User.is_bot.is_(False))
+            .order_by(User.id)
+            .limit(limit)
+        )
+    ).all()
+    if not users:
+        raise NotFound("Пользователь не найден.")
+    return list(users)
+
+
 async def give_card(
     session: AsyncSession, admin_tg_id: int, ref: str, template_id: str, level: int = 0
 ) -> tuple[User, OwnedCard]:
