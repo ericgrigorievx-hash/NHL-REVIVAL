@@ -77,7 +77,7 @@ async def pool(session: AsyncSession, tier: str) -> list[CardTemplate]:
                     CardTemplate.collection == collection,
                     CardTemplate.enabled.is_(True),
                     CardTemplate.base_ovr.between(low, high),
-                    CardTemplate.id.not_in([*economy.RETIRED_TEMPLATES, economy.LIVE_FREE]),
+                    CardTemplate.id.not_in([*economy.RETIRED_TEMPLATES, *economy.LIVE_EXCLUSIVE]),
                 )
                 .order_by(CardTemplate.id)
             )

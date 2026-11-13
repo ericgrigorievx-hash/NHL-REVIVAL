@@ -173,7 +173,7 @@ async def daily(session: AsyncSession, now: datetime) -> CardTemplate | None:
                 .where(
                     CardTemplate.collection == "live",
                     CardTemplate.enabled.is_(True),
-                    CardTemplate.id != economy.LIVE_FREE,
+                    CardTemplate.id.not_in(economy.LIVE_EXCLUSIVE),
                 )
                 .order_by(CardTemplate.id)
             )

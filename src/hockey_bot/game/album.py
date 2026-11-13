@@ -86,7 +86,7 @@ async def pages(session: AsyncSession, user_id: int) -> list[Page]:
             select(CardTemplate).where(
                 CardTemplate.enabled.is_(True),
                 CardTemplate.collection.in_(("default", *economy.ALBUM_COLLECTIONS)),
-                CardTemplate.id.not_in(list(economy.RETIRED_TEMPLATES)),
+                CardTemplate.id.not_in([*economy.RETIRED_TEMPLATES, economy.LIVE_PROMO]),
             )
         )
     ).all()

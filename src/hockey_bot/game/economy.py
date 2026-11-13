@@ -853,6 +853,13 @@ PROMO_CODES: dict[str, dict] = {
         "limit": 300,
         "until": None,
     },
+    # the stream: the exclusive LIVE Nikita Kucherov 76 (his level is his real form, up to +5)
+    "LIVE86": {
+        "card": "live:NHL_TAMPA_BAY_86_KUCHEROV",
+        "blogger": "стрим",
+        "limit": 200,
+        "until": "2026-11-20T21:00:00+00:00",  # until 20.11 23:59 MSK
+    },
 }
 
 GIFT_WEEK_START = "2026-10-13T09:00:00+00:00"
@@ -1349,6 +1356,10 @@ LIVE_FORM_GAMES = 5
 LIVE_MAX_FORM = 5
 LIVE_SYNC_MINUTES = 60
 LIVE_FREE = "live:NHL_SAN_JOSE_2_SMITH"  # never in packs, the shop or SBC rewards' pools
+# the exclusive LIVE card of a promo code (scripts/build_live_exclusive.py): only from the code
+LIVE_PROMO = "live:NHL_TAMPA_BAY_86_KUCHEROV"
+# LIVE cards no pack, choice, «LIVE-карта дня», SBC reward or album page holds
+LIVE_EXCLUSIVE: tuple[str, ...] = (LIVE_FREE, LIVE_PROMO)
 # «LIVE карта дня» in the shop: one LIVE card a day, the same for everyone, once per player
 LIVE_SHOP_PRICE = {72: 2500, 73: 3500, 74: 4500, 75: 6000}
 # before LIVE_START the LIVE share of a pack goes back to the tier it was taken from
@@ -1357,6 +1368,7 @@ LIVE_PACK_FROM = {"common": "common", "rare": "common", "elite": "rare"}
 # api-web.nhle.com, KHL ids and team ids from the KHL mobile API (khl.api.webcaster.pro)
 LIVE_CARDS: dict[str, tuple[str, int, int]] = {
     "live:NHL_PHILADELPHIA_39_MICHKOV": ("nhl", 8484387, 0),
+    "live:NHL_TAMPA_BAY_86_KUCHEROV": ("nhl", 8476453, 0),  # the promo exclusive
     "live:NHL_CHICAGO_98_BEDARD": ("nhl", 8484144, 0),
     "live:NHL_SAN_JOSE_71_CELEBRINI": ("nhl", 8484801, 0),
     "live:NHL_MONTREAL_93_DEMIDOV": ("nhl", 8484984, 0),

@@ -28,7 +28,10 @@ def test_codes_point_to_promo_cards_with_images():
     for code, spec in economy.PROMO_CODES.items():
         assert code == promo.normalize(code)
         card = by_id[spec["card"]]
-        assert card["collection"] == "promo" and card["base_ovr"] == 74
+        if spec["card"] == economy.LIVE_PROMO:  # the stream code: the exclusive LIVE card
+            assert card["collection"] == "live" and card["base_ovr"] == 76
+        else:
+            assert card["collection"] == "promo" and card["base_ovr"] == 74
         for level in range(6):
             assert (project_root() / "data/season_cards" / asset_name(spec["card"], level)).exists()
     assert "promo" in economy.TRADE_LOCKED_COLLECTIONS
@@ -192,3 +195,45 @@ def test_memeroster_code_gives_goldobin():
     assert card["collection"] == "promo" and card["last_name"] == "GOLDOBIN"
     assert card["base_ovr"] == 74 and card["club"] == "SKA"
     assert promo.parse("p_mem87") == "MEM87"
+
+
+async def test_live86_gives_the_exclusive_live_kucherov_only(session_factory):
+    import json
+    from datetime import UTC, datetime
+
+    from sqlalchemy import select
+
+    from hockey_bot.db.models import User, UserCard
+    from hockey_bot.game import live, packs
+    from hockey_bot.paths import project_root
+
+    from .test_game_services import new_player
+
+    spec = economy.PROMO_CODES["LIVE86"]
+    card_id = economy.LIVE_PROMO
+    assert spec["card"] == card_id and card_id in economy.LIVE_CARDS
+    assert card_id in economy.LIVE_EXCLUSIVE
+    cards = {
+        c["id"]: c
+        for c in json.loads((project_root() / "data/catalog.json").read_text("utf-8"))["cards"]
+    }
+    assert cards[card_id]["collection"] == "live" and cards[card_id]["base_ovr"] == 76
+    sf = session_factory
+    uid = await new_player(sf, 9301)
+    now = datetime(2026, 11, 14, 12, tzinfo=UTC)
+    async with sf() as s, s.begin():
+        got = await promo.redeem(s, await s.get(User, uid), "live86", now)
+        assert got.template_id == card_id
+        owned = await s.scalar(
+            select(UserCard).where(UserCard.user_id == uid, UserCard.template_id == card_id)
+        )
+        assert owned is not None
+    async with sf() as s:
+        for day in range(40):  # «LIVE-карта дня» never shows him
+            tpl = await live.daily(s, datetime(2026, 11, 1 + day % 28, 12, tzinfo=UTC))
+            assert tpl is None or tpl.id not in economy.LIVE_EXCLUSIVE
+    async with sf() as s, s.begin():
+        pack_id = await packs.grant_pack(s, uid, "pick:live", "test:live86")
+        pack = await packs.get_pack(s, uid, pack_id)
+        pool = await packs.eligible(s, uid, pack)  # a LIVE card to choose: never him
+        assert pool and all(t.id not in economy.LIVE_EXCLUSIVE for t in pool)

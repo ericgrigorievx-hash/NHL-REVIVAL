@@ -18391,6 +18391,33 @@
         "archive": "season_cards",
         "files": []
       }
+    },
+    {
+      "id": "live:NHL_TAMPA_BAY_86_KUCHEROV",
+      "collection": "live",
+      "league": "NHL",
+      "club": "TAMPA BAY",
+      "club_ru": "Тампа-Бэй Лайтнинг",
+      "first_name": "NIKITA",
+      "last_name": "KUCHEROV",
+      "number": 86,
+      "position": "RW",
+      "base_ovr": 76,
+      "stats": {
+        "SKT": 79,
+        "SHT": 77,
+        "PAS": 78,
+        "HND": 75,
+        "DEF": 72,
+        "PHY": 75
+      },
+      "has_photo": true,
+      "photo_key": "KUCHEROV",
+      "accent": "#002868",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
     }
   ]
 }
