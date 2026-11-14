@@ -64,8 +64,9 @@ def _steampunk_btn(now) -> list:
 
 def _event_buttons(now) -> list:
     """Buttons of the events running now, the most important first: Halloween (the main
-    event: its button is the one on the main menu), the hunt, the chat event, Steampunk (the
-    main event from 16.11, so before Salavat), Salavat, then the season NHL vs KHL event."""
+        event: its button is the one on the main menu), the hunt, the chat event, Steampunk (the
+        main event from 16.11, so before Salavat), Salavat, FACEOFF MAKE while it takes works.
+    Finished events are not listed."""
     from hockey_bot.game import community, halloween, hunt
 
     found = []
@@ -135,7 +136,8 @@ def _event_buttons(now) -> list:
         found.append(_btn("FACEOFF MAKE", MenuCb(action="make"), "cards"))
     # an event that is running beats one that only shows its results
     found.sort(key=lambda b: b.style != "success")
-    return [*found, _btn("NHL vs KHL", MenuCb(action="event"), "event")]
+    # the season event NHL vs KHL (First Line) is over: only events that run or show results
+    return found
 
 
 def main_menu(tutorial: str | None = None) -> InlineKeyboardMarkup:
@@ -147,8 +149,8 @@ def main_menu(tutorial: str | None = None) -> InlineKeyboardMarkup:
     from datetime import UTC, datetime
 
     now = datetime.now(UTC)
-    event = _event_buttons(now)[0]
-    event = event.model_copy(update={"style": event.style or "primary"})
+    events = _event_buttons(now)
+    event = events[0].model_copy(update={"style": events[0].style or "primary"}) if events else None
     rows = [
         [_btn("Найти соперника", MenuCb(action="play"), "play", "success")],
         *([[_btn(tutorial, MenuCb(action="tut"), "help", "primary")]] if tutorial else []),
@@ -160,7 +162,7 @@ def main_menu(tutorial: str | None = None) -> InlineKeyboardMarkup:
             _btn("Задания", MenuCb(action="tasks"), "trophy"),
             _btn("Магазин", MenuCb(action="packs"), "shop"),
         ],
-        [event],
+        *([[event]] if event else []),  # no event running: no event row
         [
             _btn("Играть ещё", MenuCb(action="play_more"), "challenge"),
             _btn("Рейтинги", MenuCb(action="top"), "top"),

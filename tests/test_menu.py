@@ -21,7 +21,8 @@ def labels(markup) -> list[str]:
 
 def test_main_menu_is_short_and_nothing_is_lost():
     main = labels(keyboards.main_menu("Обучение · шаг 1 из 5"))
-    assert len(main) == 10  # 9 and the tutorial button (it was 27)
+    running = bool(keyboards._event_buttons(datetime.now(UTC)))
+    assert len(main) == 9 + running  # 8, the tutorial and one running event (it was 27)
     assert main[0] == "Найти соперника"
     for name in ("Состав", "Коллекция", "Задания", "Магазин", "Играть ещё", "Рейтинги", "Ещё…"):
         assert name in main
@@ -33,14 +34,30 @@ def test_main_menu_is_short_and_nothing_is_lost():
         + str(keyboards.shop(_shop_view(), []))
     )
     for action in (
-        "challenge", "career", "history", "quests", "sbc", "ach", "pass", "plus", "credits",
-        "themes", "promo", "profile", "trades", "creators", "friends", "social", "help",
-        "support", "docs", "event",
-    ):  # fmt: skip
+        "challenge",
+        "career",
+        "history",
+        "quests",
+        "sbc",
+        "ach",
+        "pass",
+        "plus",
+        "credits",
+        "themes",
+        "promo",
+        "profile",
+        "trades",
+        "creators",
+        "friends",
+        "social",
+        "help",
+        "support",
+        "docs",
+    ):  # fmt: skip (the finished NHL vs KHL event is gone)
         assert f"m:{action}" in reachable, action
     # one event in the main menu, all of them in «Играть ещё»
     events = keyboards._event_buttons(datetime.now(UTC))
-    assert events[0].text in main and sum(b.text in main for b in events) == 1
+    assert not events or events[0].text in main and sum(b.text in main for b in events) == 1
     assert all(b.text in labels(keyboards.play_more()) for b in events)
 
 
@@ -149,3 +166,15 @@ def test_halloween_is_the_main_event_while_it_runs():
     during = halloween.START + (halloween.END - halloween.START) / 2
     events = keyboards._event_buttons(during)
     assert events[0].text == "Хэллоуин"
+
+
+def test_finished_events_are_not_in_the_menus(monkeypatch):
+    from datetime import UTC, datetime
+
+    texts_now = [b.text for b in keyboards._event_buttons(datetime(2026, 12, 20, tzinfo=UTC))]
+    assert "NHL vs KHL" not in texts_now  # the season event is over
+    monkeypatch.setattr(keyboards, "_event_buttons", lambda now: [])
+    rows = keyboards.main_menu().inline_keyboard  # nothing running: no event row, no crash
+    labels = [b.text for r in rows for b in r]
+    assert "Найти соперника" in labels and "Играть ещё" in labels
+    assert "NHL vs KHL" not in [b.text for r in keyboards.play_more().inline_keyboard for b in r]
