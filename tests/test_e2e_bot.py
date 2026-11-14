@@ -72,13 +72,15 @@ async def play_until_finished(
 
 async def onboard(tg, dp, bot, tg_id: int, name: str, side_button: str) -> FakePlayer:
     p = FakePlayer(tg, dp, bot, tg_id, name)
-    await p.send("/start")
-    welcome = tg.last(tg_id)
-    assert welcome.photo
-    assert "Сначала выберите сторону" in welcome.text
-    await p.press_button(side_button, welcome)
+    await p.send("/start")  # no side to choose: the starter line comes at once
     assert "Стартовое звено" in tg.last(tg_id).text
     assert tg.last(tg_id).photo
+    # the side is drawn now; the scenarios of the NHL vs KHL events need a known one
+    from sqlalchemy import update as sql_update
+
+    side = "KHL" if "КХЛ" in side_button else "NHL"
+    async with dp["sf"]() as s, s.begin():
+        await s.execute(sql_update(User).where(User.tg_id == tg_id).values(side=side))
     for command in (
         "/menu",
         "/cards",
@@ -391,7 +393,7 @@ async def test_launch_countdown_and_announcement(session_factory):
             assert b.referrer_id == a.id
         admin = FakePlayer(tg, dp, bot, ADMIN_TG, "Admin")
         await admin.send("/start")
-        assert "Сначала выберите сторону" in tg.last(ADMIN_TG).text
+        assert "Стартовое звено" in tg.last(ADMIN_TG).text  # no side to choose any more
 
         sync = RealSync(session_factory, settings, bot)
         assert await sync.announce_launch(launch - timedelta(seconds=1)) == 0

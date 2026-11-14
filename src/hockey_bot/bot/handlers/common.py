@@ -94,29 +94,26 @@ async def cmd_start(
             if fresh is not None and await creators.attach_via_link(session, fresh, creator_id):
                 creator = await session.get(Creator, creator_id)
                 creator_handle = creator.handle if creator else None
-    if user.side is None:
-        welcome = texts.WELCOME
-        if invited_by:
-            welcome += texts.invited_line(invited_by)
-        if creator_handle:
-            welcome += (
-                f"\n\nВы пришли от креатора {escape(creator_handle)} — вы в его команде фанатов: "
-                "ваши матчи приносят ему очки месяца."
-            )
-        if tournaments.parse(payload) or giveaways.parse(payload) or payload == contest.LINK:
-            welcome += (
-                "\n\nЧтобы открыть турнир или розыгрыш, выберите сторону и откройте ссылку ещё раз."
-            )
-        if code:
+    if user.side is None:  # the first start: no side to choose, the line is given at once
+        try:
             async with sf() as session, session.begin():
-                await promo.remember(session, user.id, code)
-            welcome += "\n\nПромокод сохранён: карта придёт сразу после выбора стороны."
-        if payload.startswith("tr_"):
-            welcome += "\n\nЧтобы открыть обмен, выберите сторону и откройте ссылку друга ещё раз."
-        if payload.startswith("cl_"):
-            welcome += "\n\nЧтобы вступить в клан, выберите сторону и откройте ссылку ещё раз."
-        await show(message, welcome, keyboards.choose_side(token), visual="welcome")
-        return
+                result = await users.start_player(session, user.id)
+        except GameError:  # a second /start that came at the same moment
+            result = None
+        if result is not None:
+            welcome = texts.WELCOME
+            if invited_by:
+                welcome += texts.invited_line(invited_by)
+            if creator_handle:
+                welcome += (
+                    f"\n\nВы пришли от креатора {escape(creator_handle)} — вы в его команде "
+                    "фанатов: ваши матчи приносят ему очки месяца."
+                )
+            await _show_starter(message, sf, user, result, welcome)
+        async with sf() as session:
+            user = await session.get(User, user.id) or user
+        if not payload:
+            return
     if token:
         await challenge_prompt(message, sf, token)
         return
@@ -195,18 +192,11 @@ async def _menu_text(sf, user: User) -> str:
     return main_menu_text(fresh or user, cups, hint)
 
 
-@router.callback_query(SideCb.filter())
-async def on_side(query: CallbackQuery, callback_data: SideCb, user: User, sf) -> None:
-    try:
-        async with sf() as session, session.begin():
-            result = await users.choose_side(session, user.id, callback_data.side)
-    except GameError as exc:
-        await query.answer(exc.message, show_alert=True)
-        return
-    await query.answer("Сторона выбрана")
-    side = users.SIDE_NAMES[result.side]
+async def _show_starter(target, sf, user: User, result, head: str = "") -> None:
+    """The starter line just given, with the menu (the first /start or an old side button)."""
     text = (
-        f"Вы играете за <b>{side}</b>.\n\n<b>Стартовое звено</b>:\n"
+        (head + "\n\n" if head else "")
+        + "<b>Стартовое звено</b>:\n"
         + "\n".join(f"• {line}" for line in result.card_names)
         + f"\n\n+{result.coins} монет на старт. Откройте «Состав», чтобы выбрать игроков."
     )
@@ -221,12 +211,25 @@ async def on_side(query: CallbackQuery, callback_data: SideCb, user: User, sf) -
     async with sf() as session:
         lineup = await cards.get_lineup(session, user.id)
     await show(
-        query,
+        target,
         text,
         menu,
         visual="lineup",
         cards=[(slot, lineup.get(slot)) for slot in texts.SLOT_NAMES],
     )
+
+
+@router.callback_query(SideCb.filter())
+async def on_side(query: CallbackQuery, callback_data: SideCb, user: User, sf) -> None:
+    """A side button of an old welcome message: starts the player the new way (no choice)."""
+    try:
+        async with sf() as session, session.begin():
+            result = await users.start_player(session, user.id)
+    except GameError as exc:
+        await query.answer(exc.message, show_alert=True)
+        return
+    await query.answer("Звено выдано")
+    await _show_starter(query, sf, user, result)
     if isinstance(query.message, Message):
         from hockey_bot.bot.handlers.promo import redeem_waiting
 

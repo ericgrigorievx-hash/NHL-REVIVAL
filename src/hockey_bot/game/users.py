@@ -85,16 +85,35 @@ async def choose_side(
     return StarterResult(side, names, economy.STARTING_COINS)
 
 
+async def start_player(
+    session: AsyncSession, user_id: int, rng: random.Random | None = None
+) -> StarterResult:
+    """The first /start: no choice to make. The player gets a side by chance (it is his team in
+    the NHL vs KHL events), a starter line of both leagues (the league of every slot by chance)
+    and the starting coins. Repeating it is refused."""
+    rng = rng or random.SystemRandom()
+    user = await lock_user(session, user_id)
+    if user.side is not None:
+        raise AlreadyDone(f"Сторона уже выбрана: {SIDE_NAMES[user.side]}.")
+    user.side = rng.choice(SIDES)
+    await session.flush()
+    names = await grant_starter_line(session, user_id, None, rng)
+    await change_coins(session, user_id, economy.STARTING_COINS, "starter", "starter_coins")
+    return StarterResult(user.side, names, economy.STARTING_COINS)
+
+
 async def grant_starter_line(
-    session: AsyncSession, user_id: int, league: str, rng: random.Random
+    session: AsyncSession, user_id: int, league: str | None, rng: random.Random
 ) -> list[str]:
-    if not await grant_once(session, user_id, "starter_line", {"league": league}):
+    """Six cards of the Default collection up to STARTER_MAX_OVR. `league` None: the league of
+    every slot is drawn, so the line mixes the NHL and the KHL."""
+    if not await grant_once(session, user_id, "starter_line", {"league": league or "mixed"}):
         raise AlreadyDone("Стартовое звено уже выдано.")
     templates = (
         await session.scalars(
             select(CardTemplate).where(
                 CardTemplate.collection == "default",
-                CardTemplate.league == league,
+                CardTemplate.league.in_([league] if league else list(SIDES)),
                 CardTemplate.enabled.is_(True),
                 CardTemplate.base_ovr <= economy.STARTER_MAX_OVR,
             )
@@ -102,10 +121,15 @@ async def grant_starter_line(
     ).all()
     names: list[str] = []
     for slot in SLOTS:
-        pool = sorted((t for t in templates if t.position == slot), key=lambda t: t.id)
+        slot_league = league or rng.choice(SIDES)
+        pool = sorted(
+            (t for t in templates if t.position == slot and t.league == slot_league),
+            key=lambda t: t.id,
+        )
         if not pool:
             raise GameError(f"В каталоге нет карточек для позиции {slot}.")
-        tpl = pool[user_id % len(pool)]  # a fixed rule, not chance
+        # a mixed line is drawn; a line of one league keeps the fixed rule (old players, tests)
+        tpl = rng.choice(pool) if league is None else pool[user_id % len(pool)]
         card = UserCard(user_id=user_id, template_id=tpl.id, level=0, source="starter")
         session.add(card)
         await session.flush()
