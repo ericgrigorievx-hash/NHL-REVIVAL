@@ -12,13 +12,13 @@ const makeArt={};
 const makeArtReady=Promise.all(Object.entries(MAKE_ART_DATA).map(([key,data])=>new Promise((resolve,reject)=>{
  const image=new Image();image.onload=()=>{makeArt[key]=image;resolve();if(typeof render==='function'&&state.collection===key)render();};image.onerror=reject;image.src=data;
 })));
-function makePortrait(ctx,box,clip){
+function makePortrait(ctx,box,clip,fade=false){
  if(!state.photo)return;
  ctx.save();
  if(clip){ctx.beginPath();ctx.ellipse(...clip,0,0,Math.PI*2);ctx.clip();}
  const [x,y,w,h]=box,iw=state.photo.naturalWidth||state.photo.width,ih=state.photo.naturalHeight||state.photo.height;
  const scale=Math.min(w/iw,h/ih)*(state.zoom/100),dw=iw*scale,dh=ih*scale;
- ctx.drawImage(state.photo,x+(w-dw)/2+state.offsetX,y+h-dh+state.offsetY,dw,dh);
+ if(fade){const layer=document.createElement('canvas');layer.width=900;layer.height=1260;const lc=layer.getContext('2d');lc.drawImage(state.photo,x+(w-dw)/2+state.offsetX,y+h-dh+state.offsetY,dw,dh);lc.globalCompositeOperation='destination-in';const g=lc.createLinearGradient(0,y+h-85,0,y+h);g.addColorStop(0,'#fff');g.addColorStop(1,'#ffffff00');lc.fillStyle=g;lc.fillRect(0,0,900,1260);ctx.drawImage(layer,0,0);}else ctx.drawImage(state.photo,x+(w-dw)/2+state.offsetX,y+h-dh+state.offsetY,dw,dh);
  ctx.restore();
 }
 function makeValues(ctx,level,centers,y,color,size=36){
@@ -26,7 +26,7 @@ function makeValues(ctx,level,centers,y,color,size=36){
 }
 function makeDarkside(ctx,level){
  // Empty portrait ring and all lettering surfaces belong to the generated art.
- makePortrait(ctx,[477,158,416,449],[687,391,208,211]);
+ makePortrait(ctx,[137,105,745,730],null,true);
  drawText(ctx,state.league,843,72,25,'#b63c47',100,'Georgia','right');
  drawText(ctx,String(state.baseOvr+level),56,271,104,'#ff8482',190,'Georgia');
  drawText(ctx,'OVR',59,312,21,'#c45b60',92,'Georgia');
@@ -57,19 +57,16 @@ function makeIceos(ctx,level){
  drawText(ctx,level?`UPGRADE +${level}`:'BASE CARD',220,1211,24,'#1c2c59',272,'Arial');
 }
 function makeSnowglobe(ctx,level){
- makePortrait(ctx,[496,158,404,607],[755,535,222,308]);
- // The puck and its snow are in front of the player inside the glass.
- ctx.save();ctx.beginPath();ctx.ellipse(779,746,107,62,-.13,0,Math.PI*2);ctx.clip();
- ctx.drawImage(makeArt.make_snowglobe,0,0,900,1260);ctx.restore();
+ makePortrait(ctx,[137,105,745,730],null,true);
  drawText(ctx,'SNOWGLOBE',142,66,29,'#fae6c6',240,'Termina');
  drawText(ctx,state.league,849,66,29,'#fae6c6',97,'Termina','right');
  drawText(ctx,String(state.baseOvr+level),56,258,109,'#fce9c7',200,'Termina');
  drawText(ctx,'OVR',62,302,22,'#e9c895',77,'Termina');
  drawText(ctx,state.position,278,303,31,'#fce9c7',70,'Termina','right');
  ctx.save();ctx.shadowColor='#020813';ctx.shadowBlur=8;
- drawText(ctx,state.firstName.toUpperCase(),52,742,31,'#fff4e3',455,'Termina');
- drawText(ctx,state.lastName.toUpperCase(),48,807,65,'#ffe2ac',466,'Termina');
- drawText(ctx,state.club.toUpperCase(),53,845,22,'#e3bc83',453,'Termina');
+ drawText(ctx,state.firstName.toUpperCase(),52,911,31,'#fff4e3',455,'Termina');
+ drawText(ctx,state.lastName.toUpperCase(),48,975,65,'#ffe2ac',466,'Termina');
+ drawText(ctx,state.club.toUpperCase(),53,1013,22,'#e3bc83',453,'Termina');
  ctx.restore();
  const codes=state.statCodes||(state.position==='G'?goalieCodes:skaterCodes);
  codes.forEach((code,i)=>drawText(ctx,code,91+i*143,1092,20,'#f8e6c6',100,'Termina','center'));
