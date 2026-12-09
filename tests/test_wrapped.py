@@ -24,6 +24,7 @@ async def test_personal_uses_finished_match_rows_and_handles_no_wins():
             home_score=hs,
             away_score=aws,
             winner_user_id=winner,
+            finished_at=datetime(2026, 10, mid, tzinfo=UTC),
         )
 
     class Rows:
@@ -47,3 +48,8 @@ async def test_personal_uses_finished_match_rows_and_handles_no_wins():
     assert data["best_streak"] == 2
     assert data["best_win"] == {"score": "3:0", "match_id": 2}
     assert data["rival"] == {"name": "Соперник", "games": 3}
+    assert data["top_rivals"] == [{"name": "Соперник", "games": 3}, {"name": "Друг", "games": 1}]
+    assert data["first_match"] == {"score": "2:1", "won": True}
+    assert data["peak_month"] == {"month": 10, "games": 4}
+    assert data["monthly_matches"][9] == 4
+    assert sum(data["monthly_matches"]) == data["matches"]

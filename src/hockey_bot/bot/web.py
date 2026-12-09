@@ -98,8 +98,8 @@ def _routes(app: web.Application, sf, settings, bot) -> None:
 
     app.router.add_get("/check", check_page)
     app.router.add_post("/api/check", check_api)
-    app.router.add_get("/wrapped/2026", wrapped_page)
-    app.router.add_post("/api/wrapped/2026", wrapped_data)
+    app.router.add_get("/year/2026", wrapped_page)
+    app.router.add_post("/api/year/2026", wrapped_data)
     if settings is not None and settings.stats_api_token:
         _admin_api(app, sf, settings.stats_api_token)
 

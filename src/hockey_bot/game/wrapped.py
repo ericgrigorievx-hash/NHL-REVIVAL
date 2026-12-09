@@ -38,7 +38,9 @@ async def personal(session: AsyncSession, user_id: int, year: int) -> dict:
     ).all()
     wins = goals = conceded = streak = best_streak = 0
     opponents: Counter[int] = Counter()
+    months: Counter[int] = Counter()
     best: tuple[int, int, int] | None = None  # margin, goals, match ID
+    first_match = None
     for match in matches:
         home = match.home_user_id == user_id
         mine = match.home_score if home else match.away_score
@@ -47,6 +49,9 @@ async def personal(session: AsyncSession, user_id: int, year: int) -> dict:
         conceded += theirs
         opponent_id = match.away_user_id if home else match.home_user_id
         opponents[opponent_id] += 1
+        months[match.finished_at.astimezone(MSK).month] += 1
+        if first_match is None:
+            first_match = {"score": f"{mine}:{theirs}", "won": match.winner_user_id == user_id}
         if match.winner_user_id == user_id:
             wins += 1
             streak += 1
@@ -56,11 +61,13 @@ async def personal(session: AsyncSession, user_id: int, year: int) -> dict:
                 best = candidate
         else:
             streak = 0
-    rival = None
-    if opponents:
-        rival_id, count = sorted(opponents.items(), key=lambda item: (-item[1], item[0]))[0]
+    top_rivals = []
+    for rival_id, count in sorted(opponents.items(), key=lambda item: (-item[1], item[0]))[:3]:
         rival_user = await session.get(User, rival_id)
-        rival = {"name": rival_user.display_name if rival_user else "Игрок", "games": count}
+        top_rivals.append(
+            {"name": rival_user.display_name if rival_user else "Игрок", "games": count}
+        )
+    peak_month = max(months, key=lambda month: (months[month], -month)) if months else None
     return {
         "year": year,
         "provisional": datetime.now(UTC) < end,
@@ -74,5 +81,9 @@ async def personal(session: AsyncSession, user_id: int, year: int) -> dict:
         "best_win": {"score": f"{best[1]}:{best[1] - best[0]}", "match_id": best[2]}
         if best
         else None,
-        "rival": rival,
+        "rival": top_rivals[0] if top_rivals else None,
+        "top_rivals": top_rivals,
+        "first_match": first_match,
+        "peak_month": {"month": peak_month, "games": months[peak_month]} if peak_month else None,
+        "monthly_matches": [months[month] for month in range(1, 13)],
     }

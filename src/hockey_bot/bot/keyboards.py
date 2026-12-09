@@ -493,8 +493,8 @@ def profile(race_notify: bool, public_url: str = "") -> InlineKeyboardMarkup:
                 [
                     [
                         InlineKeyboardButton(
-                            text="Мой Wrapped 2026",
-                            web_app=WebAppInfo(url=public_url.rstrip("/") + "/wrapped/2026"),
+                            text="Мой год на льду · 2026",
+                            web_app=WebAppInfo(url=public_url.rstrip("/") + "/year/2026"),
                         )
                     ]
                 ]

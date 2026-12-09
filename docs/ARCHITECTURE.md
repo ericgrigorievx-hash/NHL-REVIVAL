@@ -38,11 +38,12 @@ the Railway runtime; its output can be prepared separately for catalog and rende
 
 ## Statistics API (read-only)
 
-Personal Wrapped lives at `/wrapped/2026` and reads `/api/wrapped/2026` via POST. The server
+Personal «Год на льду» lives at `/year/2026` and reads `/api/year/2026` via POST. The server
 verifies Telegram Mini App `initData` against `BOT_TOKEN`, resolves the requesting user and
 returns only that user's recap. `game/wrapped.py` computes it from finished match rows using
 Moscow calendar-year boundaries; current profile totals are not annual totals. Cancelled
-matches are excluded. The profile button uses `PUBLIC_URL` and is absent when it is unset.
+matches are excluded. The recap includes first match, top opponents and peak month from the
+stored finish times. The profile button uses `PUBLIC_URL` and is absent when it is unset.
 No annual data is persisted or granted as a reward. The earlier game databases are separate
 and are not queried by this feature.
 
