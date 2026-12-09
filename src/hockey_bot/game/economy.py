@@ -1595,6 +1595,7 @@ ALBUM_COLLECTIONS: tuple[str, ...] = (
     "pass_plus",
     "nhl_make",
 )
+ALBUM_OPTIONAL_PAGES = frozenset({"col:pass_plus", "col:valhalla_pass"})
 ALBUM_CLUB_REWARD: tuple[str, object] = ("coins", 300)  # one club page (6 usual cards)
 ALBUM_LEAGUE_REWARD: tuple[str, object] = ("pack", "pick74")  # every club of a league
 ALBUM_COLLECTION_COINS_PER_CARD = 150  # a collection page: coins by its size, within the bounds

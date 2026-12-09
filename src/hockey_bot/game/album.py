@@ -136,7 +136,9 @@ def milestone_done(all_pages: list[Page], condition: tuple[str, object]) -> bool
     if kind == "league":
         section = next(s for s, lg in LEAGUE_OF.items() if lg == value)
         return league_done(all_pages, section)
-    return bool(all_pages) and all(p.done for p in all_pages)
+    # Paid pass collections remain visible as pages but cannot gate the final album card.
+    required = [p for p in all_pages if p.code not in economy.ALBUM_OPTIONAL_PAGES]
+    return bool(required) and all(p.done for p in required)
 
 
 def milestones(all_pages: list[Page], claimed: set[str]) -> list[tuple[str, str, str, bool, bool]]:

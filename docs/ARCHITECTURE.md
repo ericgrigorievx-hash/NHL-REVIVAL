@@ -594,3 +594,6 @@ opens as before.
 ### Animated calendar recap frontend
 
 `year-studio/` contains the React + Remotion Player frontend for `/year/2026`. Remotion is used for frame-based animations; Vite builds browser assets in a Node Docker stage. The Python runtime serves the packaged `bot/year_ui` bundle and the existing signed Telegram API; no Node process is required in production. Run `npm ci && npm run build` in `year-studio` for frontend validation. For local Python serving, copy the build into `src/hockey_bot/bot/year_ui`; a missing bundle produces HTTP 503. Local preview data belongs only in ignored `year-studio/public/preview.json`; production builds disable the public directory entirely. The recap covers the Moscow calendar year, all completed matches including bots, and marks an unfinished year provisional. Legacy Railway data is not included.
+
+### New Year work in progress
+`game/advent.py` defines the 21 Moscow calendar days, completed-match eligibility and stable grant keys. It does not expose a claim or reward yet; no advent feature is active. The album final milestone ignores paid Pass+ collection pages while retaining them as individual pages.
