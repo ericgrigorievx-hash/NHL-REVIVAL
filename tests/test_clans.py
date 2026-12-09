@@ -16,6 +16,7 @@ from hockey_bot.db.models import (
     Notice,
     Pack,
     User,
+    UserCard,
 )
 from hockey_bot.game import clans, economy
 from hockey_bot.game.errors import AlreadyDone, Forbidden, GameError, NotEnoughCoins
@@ -239,6 +240,10 @@ async def test_season_results_paid_once_to_counted_members(session_factory, monk
         assert got[owners[2]] == 0 and got[helper] == 0
         packs = (await s.scalars(select(Pack.pack_type).where(Pack.user_id == owners[0]))).all()
         assert "pick:totw" in packs
+        prize_cards = (
+            await s.scalars(select(UserCard.template_id).where(UserCard.user_id == owners[0]))
+        ).all()
+        assert "clan_silver:NHL_VEGAS_9_EICHEL" in prize_cards
         note = await s.scalar(
             select(Notice).where(Notice.user_id == owners[0], Notice.kind == "clan_result")
         )

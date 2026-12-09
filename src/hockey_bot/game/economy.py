@@ -1668,9 +1668,30 @@ CLANS_OPEN_AT = NEW_YEAR_RELEASE
 ALBUM_OPEN_AT = NEW_YEAR_RELEASE
 # (first place, last place, rewards of every counted member)
 CLAN_PRIZES: tuple[tuple[int, int, tuple[tuple[str, object], ...]], ...] = (
-    (1, 1, (("coins", 5000), ("card", "totw"), ("plus", 7))),
-    (2, 3, (("coins", 3000), ("pack", "pick75"))),
-    (4, 10, (("coins", 1500), ("pack", "pick74"))),
+    (
+        1,
+        1,
+        (
+            ("coins", 5000),
+            ("card", "totw"),
+            ("plus", 7),
+            ("template", ("clan_silver:NHL_VEGAS_9_EICHEL", 0)),
+        ),
+    ),
+    (
+        2,
+        3,
+        (
+            ("coins", 3000),
+            ("pack", "pick75"),
+            ("template", ("clan_patch:NHL_CHICAGO_98_BEDARD", 0)),
+        ),
+    ),
+    (
+        4,
+        10,
+        (("coins", 1500), ("pack", "pick74"), ("template", ("clan_rink:KHL_TRAKTOR_29_LEGARE", 0))),
+    ),
 )
 # every other clan with at least CLAN_SEASON_MIN_SCORE points: a small reward to its counted members
 CLAN_SEASON_MIN_SCORE = 150

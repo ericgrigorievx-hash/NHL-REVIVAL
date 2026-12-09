@@ -18751,6 +18751,87 @@
         "archive": "season_cards",
         "files": []
       }
+    },
+    {
+      "league": "NHL",
+      "club": "VEGAS",
+      "club_ru": "Вегас Голден Найтс",
+      "first_name": "JACK",
+      "last_name": "EICHEL",
+      "number": 9,
+      "position": "C",
+      "id": "clan_silver:NHL_VEGAS_9_EICHEL",
+      "collection": "clan_silver",
+      "base_ovr": 80,
+      "stats": {
+        "SKT": 81,
+        "SHT": 81,
+        "PAS": 83,
+        "HND": 82,
+        "DEF": 77,
+        "PHY": 78
+      },
+      "has_photo": true,
+      "photo_key": "EICHEL",
+      "accent": "#a7bfd0",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "league": "NHL",
+      "club": "CHICAGO",
+      "club_ru": "Чикаго Блэкхокс",
+      "first_name": "CONNOR",
+      "last_name": "BEDARD",
+      "number": 98,
+      "position": "C",
+      "id": "clan_patch:NHL_CHICAGO_98_BEDARD",
+      "collection": "clan_patch",
+      "base_ovr": 79,
+      "stats": {
+        "SKT": 79,
+        "SHT": 78,
+        "PAS": 82,
+        "HND": 81,
+        "DEF": 73,
+        "PHY": 75
+      },
+      "has_photo": true,
+      "photo_key": "BEDARD",
+      "accent": "#ad2332",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "league": "KHL",
+      "club": "TRAKTOR",
+      "club_ru": "Трактор",
+      "first_name": "NATHAN",
+      "last_name": "LEGARE",
+      "number": 29,
+      "position": "RW",
+      "id": "clan_rink:KHL_TRAKTOR_29_LEGARE",
+      "collection": "clan_rink",
+      "base_ovr": 78,
+      "stats": {
+        "SKT": 81,
+        "SHT": 81,
+        "PAS": 79,
+        "HND": 80,
+        "DEF": 72,
+        "PHY": 75
+      },
+      "has_photo": true,
+      "photo_key": "LEGARE",
+      "accent": "#173b62",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
     }
   ]
 }

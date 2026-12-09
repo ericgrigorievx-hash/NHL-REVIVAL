@@ -3,6 +3,7 @@
 All notable user-visible changes are recorded here.
 
 ## Unreleased
+- Clan Cup: three exclusive cards in the Card Studio Silver, Patch and Rink looks; the first-place clan receives Eichel 80, places 2–3 Bedard 79, and places 4–10 Legare 78. Existing clan prizes remain alongside them.
 - Three FACEOFF MAKE collections use clean generated backgrounds based on the submitted designs from @allnw9, naice and legare29. Card Studio fills the portrait, OVR, name and stat regions without covering sample lettering; nine cards have six rendered levels each. A separate Midnight 2027 MacKinnon card can be claimed once on 1–7 January.
 - Prepared season 3 «Полярная ночь» with free and paid tracks and the three MAKE collections.
 - New Year advent (11–31 December): a visible 21-day calendar; two completed matches on a Moscow day unlock its one-time reward.
