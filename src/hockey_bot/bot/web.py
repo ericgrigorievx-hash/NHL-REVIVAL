@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime
+from pathlib import Path
 
 from aiohttp import web
 from sqlalchemy import select
@@ -23,12 +24,14 @@ ROUTES = {
 
 
 def _routes(app: web.Application, sf, settings, bot) -> None:
-    async def wrapped_page(_: web.Request) -> web.Response:
-        from hockey_bot.bot.wrapped_page import PAGE
+    year_ui = Path(__file__).parent / "year_ui"
+    if (year_ui / "assets").is_dir():
+        app.router.add_static("/year/assets", year_ui / "assets")
 
-        return web.Response(
-            text=PAGE, content_type="text/html", headers={"Cache-Control": "no-store"}
-        )
+    async def wrapped_page(_: web.Request) -> web.Response:
+        if not (year_ui / "index.html").is_file():
+            return web.Response(status=503, text="История года пока недоступна.")
+        return web.FileResponse(year_ui / "index.html", headers={"Cache-Control": "no-store"})
 
     async def wrapped_data(request: web.Request) -> web.Response:
         from hockey_bot.bot.check_page import telegram_user_id

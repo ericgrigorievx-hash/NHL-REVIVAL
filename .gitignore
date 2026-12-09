@@ -1,4 +1,6 @@
 # Secrets
+node_modules/
+year-studio/public/preview.json
 .env
 .env.*
 !.env.example

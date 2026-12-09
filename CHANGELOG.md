@@ -165,3 +165,8 @@ All notable user-visible changes are recorded here.
 ### Security
 
 - Secrets only in environment variables; tokens and DB passwords are masked in logs.
+
+### FACEOFF year recap — Remotion redesign
+- Six distinct animated scenes with typography, scoreboard, puck field, winning-streak rings, monthly bars and a summary ticket.
+- Added pause, scene navigation and a synchronized progress strip. Uses the existing Telegram-authenticated personal statistics endpoint.
+- Preview fixtures are excluded from production; no deployment performed.

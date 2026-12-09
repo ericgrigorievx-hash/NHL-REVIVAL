@@ -34,6 +34,8 @@ where = ["src"]
 [tool.setuptools.package-data]
 hockey_bot = [
     "py.typed",
+    "bot/year_ui/index.html",
+    "bot/year_ui/assets/*",
     "bot/assets/*.ttf",
     "bot/assets/*.otf",
     "bot/assets/*.txt",

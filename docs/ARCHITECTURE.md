@@ -590,3 +590,7 @@ one taken a moment ago on another device never blocks the rest or pays twice. Th
 was taken in one «Собрано автоматически» block; a failure of the whole step is logged and the shop
 opens as before.
 
+
+### Animated calendar recap frontend
+
+`year-studio/` contains the React + Remotion Player frontend for `/year/2026`. Remotion is used for frame-based animations; Vite builds browser assets in a Node Docker stage. The Python runtime serves the packaged `bot/year_ui` bundle and the existing signed Telegram API; no Node process is required in production. Run `npm ci && npm run build` in `year-studio` for frontend validation. For local Python serving, copy the build into `src/hockey_bot/bot/year_ui`; a missing bundle produces HTTP 503. Local preview data belongs only in ignored `year-studio/public/preview.json`; production builds disable the public directory entirely. The recap covers the Moscow calendar year, all completed matches including bots, and marks an unfinished year provisional. Legacy Railway data is not included.
