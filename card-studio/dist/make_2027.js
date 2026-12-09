@@ -1,35 +1,77 @@
 'use strict';
-/* Player-authored MAKE collections built as native Card Studio theme kits. */
+/* Original player templates supply the art; Card Studio fills their fields. */
 const MAKE_2027={
- make_darkside:{name:'Тёмная сторона льда',author:'@allnw9',fileTag:'Darkside',ink:'#ffeded',muted:'#ff8a8a',bg:['#090e1b','#03050b'],accent:'#ff464d',plate:'#101424',stats:'#100e18',band:'#090b13'},
- make_iceos:{name:'IceOS 98',author:'naice',fileTag:'IceOS98',ink:'#102a66',muted:'#4966a3',bg:['#4c83de','#a2c7ee'],accent:'#2049b4',plate:'#e8edf8',stats:'#dce4f2',band:'#143a86'},
- make_snowglobe:{name:'Снежный шар',author:'legare29',fileTag:'Snowglobe',ink:'#fff5dd',muted:'#dbbf85',bg:['#0b1725','#020812'],accent:'#e9c58d',plate:'#142234',stats:'#0b1725',band:'#0b1422'},
+ make_darkside:{name:'Тёмная сторона льда',author:'@allnw9',fileTag:'Darkside',ink:'#ff7478',muted:'#f5b5b4',bg:'#080c17',accent:'#fa5055'},
+ make_iceos:{name:'IceOS 98',author:'naice',fileTag:'IceOS98',ink:'#122c68',muted:'#425aa0',bg:'#b7bfda',accent:'#1749b3'},
+ make_snowglobe:{name:'Снежный шар',author:'legare29',fileTag:'Snowglobe',ink:'#f7dfb0',muted:'#f9f2de',bg:'#071521',accent:'#d7aa70'},
 };
-for(const [key,s] of Object.entries(MAKE_2027))collections[key]={name:s.name,fileTag:s.fileTag,label:s.name.toUpperCase(),issue:'FACEOFF MAKE',eyebrow:`MAKE · ${s.author}`,title:s.name,hint:`Автор шаблона: ${s.author}.`,surfaceA:s.bg[0],surfaceB:s.bg[1],ink:s.ink,muted:s.muted,band:s.band,plate:s.plate,stats:s.stats,statInk:s.ink,dark:key!=='make_iceos',accentA:s.accent,accentB:s.muted,numInk:key==='make_iceos'?'#ffffff30':'#ffffff10'};
-const makeS=()=>MAKE_2027[state.collection];
-function makeLine(ctx,x1,y1,x2,y2,color,width=2){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
-function drawMakeMotif(ctx){const c=state.collection,s=makeS();ctx.save();
- if(c==='make_darkside'){
-  ctx.strokeStyle='#ff49485b';ctx.lineWidth=3;for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(670,405,175+i*47,0,Math.PI*2);ctx.stroke();}
-  ctx.shadowColor='#ff3344';ctx.shadowBlur=28;ctx.strokeStyle='#ff4545';ctx.lineWidth=5;
-  for(const [x,y,z] of [[45,375,1],[835,235,.7],[740,750,.5]]){ctx.save();ctx.translate(x,y);ctx.scale(z,z);ctx.beginPath();ctx.moveTo(-50,90);ctx.bezierCurveTo(70,-85,-100,-50,60,-160);ctx.stroke();ctx.restore();}
-  ctx.shadowBlur=0;ctx.fillStyle='#03060c';for(let i=0;i<18;i++){const x=i*56-20,h=110+(i*47)%120;ctx.beginPath();ctx.moveTo(x-32,850);ctx.lineTo(x,850-h);ctx.lineTo(x+32,850);ctx.fill();}
- }else if(c==='make_iceos'){
-  ctx.fillStyle='#d9edff';for(const [x,y,w] of [[70,205,135],[505,155,185],[380,445,100]]){ctx.fillRect(x,y,w,24);ctx.fillRect(x+22,y-20,w-48,20);ctx.fillRect(x+12,y+23,w-22,15);}
-  ctx.fillStyle='#62ab45';ctx.beginPath();ctx.moveTo(0,745);ctx.quadraticCurveTo(390,590,900,740);ctx.lineTo(900,850);ctx.lineTo(0,850);ctx.fill();
-  ctx.fillStyle='#164481';ctx.fillRect(355,125,155,150);ctx.fillStyle='#e7f6ff';ctx.font='bold 22px monospace';ctx.fillText('FACEOFF OS',370,164);ctx.beginPath();ctx.arc(430,218,32,0,Math.PI*2);ctx.fill();ctx.fillStyle='#164481';ctx.beginPath();ctx.arc(430,218,20,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#214da9';ctx.fillRect(355,315,225,96);ctx.fillStyle='#eff8ff';ctx.font='bold 20px monospace';ctx.fillText('ICE.EXE  /  READY',371,353);
- }else{
-  ctx.strokeStyle='#d6e8f480';ctx.lineWidth=7;ctx.beginPath();ctx.arc(660,420,310,Math.PI*1.03,Math.PI*1.97);ctx.stroke();ctx.strokeStyle='#e8c48a';ctx.lineWidth=9;ctx.beginPath();ctx.ellipse(660,745,250,42,0,0,Math.PI*2);ctx.stroke();
-  ctx.fillStyle='#ffffffaa';for(let i=0;i<72;i++){const x=340+(i*127)%550,y=120+(i*73)%610;ctx.beginPath();ctx.arc(x,y,i%7?2:4,0,Math.PI*2);ctx.fill();}
-  for(const [x,y,r] of [[405,325,15],[780,255,9],[515,635,7]]){makeLine(ctx,x-r,y,x+r,y,s.accent,2);makeLine(ctx,x,y-r,x,y+r,s.accent,2);}
- }
- ctx.restore();}
-function drawMakeHeader(ctx){const s=makeS();drawText(ctx,'FACEOFF MAKE',48,64,28,s.ink,590);drawText(ctx,'2027',850,64,24,s.muted,160,'Termina','right');makeLine(ctx,48,90,852,90,s.accent,3);}
-function drawMakeFront(ctx){const s=makeS();ctx.save();
- if(state.collection==='make_darkside'){ctx.strokeStyle=s.accent;ctx.lineWidth=4;ctx.shadowColor=s.accent;ctx.shadowBlur=17;ctx.beginPath();ctx.arc(650,412,302,-2.4,.85);ctx.stroke();}
- if(state.collection==='make_iceos'){roundRect(ctx,490,675,330,73,4,'#e8edf8');drawText(ctx,'PLAYER FOUND',655,722,24,'#163c91',290,'Termina','center');}
- if(state.collection==='make_snowglobe'){ctx.strokeStyle='#ffffff77';ctx.lineWidth=4;ctx.beginPath();ctx.arc(660,420,307,-2.55,-.7);ctx.stroke();}
- ctx.restore();}
-function drawMakePlate(ctx,theme,level){const s=makeS();ctx.save();ctx.shadowColor='#00000077';ctx.shadowBlur=18;roundRect(ctx,38,120,278,238,state.collection==='make_iceos'?3:18,s.plate);ctx.shadowBlur=0;drawText(ctx,String(state.baseOvr+level),54,251,136,s.ink,245);drawText(ctx,'OVR',60,285,18,s.muted,150);roundRect(ctx,56,303,116,43,5,s.accent);drawText(ctx,state.position,114,334,25,state.collection==='make_iceos'?'#ffffff':'#09101a',96,'Termina','center');ctx.restore();}
-function drawMakeFrame(ctx){const s=makeS();ctx.save();ctx.strokeStyle=s.accent;ctx.lineWidth=state.collection==='make_iceos'?7:5;ctx.shadowColor=s.accent;ctx.shadowBlur=state.collection==='make_darkside'?15:0;ctx.beginPath();ctx.roundRect(5,5,890,1250,24);ctx.stroke();ctx.shadowBlur=0;drawText(ctx,`Шаблон: ${s.author}`,840,1237,14,s.muted,330,'Arial','right');ctx.restore();}
+for(const [key,s] of Object.entries(MAKE_2027))collections[key]={name:s.name,fileTag:s.fileTag,label:s.name.toUpperCase(),issue:'FACEOFF MAKE',eyebrow:`MAKE · ${s.author}`,title:s.name,hint:`Оригинальный шаблон: ${s.author}.`,surfaceA:s.bg,surfaceB:s.bg,ink:s.ink,muted:s.muted,band:s.bg,plate:s.bg,stats:s.bg,statInk:s.ink,dark:key!=='make_iceos',accentA:s.accent,accentB:s.muted};
+
+const makeArt={};
+const makeArtReady=Promise.all(Object.entries(MAKE_ART_DATA).map(([key,data])=>new Promise((resolve,reject)=>{
+ const image=new Image();image.onload=()=>{makeArt[key]=image;resolve();if(typeof render==='function'&&state.collection===key)render();};image.onerror=reject;image.src=data;
+})));
+function makePhoto(ctx,box,scale=1){
+ if(!state.photo)return;
+ const [x,y,w,h]=box,iw=state.photo.naturalWidth||state.photo.width,ih=state.photo.naturalHeight||state.photo.height;
+ const factor=Math.min(w/iw,h/ih)*(state.zoom/100)*scale,dw=iw*factor,dh=ih*factor;
+ ctx.drawImage(state.photo,x+(w-dw)/2+state.offsetX,y+h-dh+state.offsetY,dw,dh);
+}
+function makeStats(ctx,y,color,size=37){
+ activeStats().forEach((value,i)=>drawText(ctx,String(Math.min(99,value+state.level)),77+i*147,y,size,color,112,'Termina','center'));
+}
+function makeUpgrade(ctx,x,y,color){drawText(ctx,state.level?`+${state.level}`:'BASE',x,y,17,color,70,'Termina');}
+function makeDarkside(ctx){
+ ctx.save();ctx.beginPath();ctx.ellipse(675,393,197,208,0,0,Math.PI*2);ctx.clip();makePhoto(ctx,[485,160,385,470],1.22);ctx.restore();
+ ctx.save();ctx.strokeStyle='#c9545888';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(675,393,199,210,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+ ctx.fillStyle='#080e1b';ctx.fillRect(40,238,269,129);
+ drawText(ctx,String(state.baseOvr+state.level),51,327,76,'#ff777a',175,'Georgia');
+ drawText(ctx,state.position,215,324,33,'#ff777a',80,'Georgia');
+ const grad=ctx.createLinearGradient(0,875,0,1065);grad.addColorStop(0,'#07101c');grad.addColorStop(1,'#050914');ctx.fillStyle=grad;ctx.fillRect(100,884,700,160);
+ ctx.shadowColor='#d61926';ctx.shadowBlur=13;drawText(ctx,state.lastName.toUpperCase(),450,970,78,'#f26367',668,'Georgia','center');ctx.shadowBlur=0;
+ drawText(ctx,`${state.firstName.toUpperCase()}  ·  ${state.club.toUpperCase()}`,450,1011,24,'#e37f80',680,'Georgia','center');
+ makeStats(ctx,1154,'#ff8080',36);
+ ctx.fillStyle='#080e1b';ctx.fillRect(782,47,82,45);
+ drawText(ctx,state.league,839,79,25,'#9b363d',100,'Georgia','right');
+ ctx.fillStyle='#080b17';ctx.fillRect(769,1192,95,34);makeUpgrade(ctx,785,1216,'#cf6564');
+}
+function makeIceos(ctx){
+ ctx.save();ctx.beginPath();ctx.rect(390,190,490,701);ctx.clip();makePhoto(ctx,[396,208,482,670],1.12);ctx.restore();
+ ctx.fillStyle='#b9c1d9';ctx.fillRect(44,23,247,49);
+ drawText(ctx,'ICEOS 98',54,57,38,'#0d255b',222,'Arial');
+ ctx.fillStyle='#b8bacd';ctx.fillRect(134,526,131,66);
+ drawText(ctx,String(state.baseOvr+state.level),142,574,42,'#0e1641',83,'Arial');
+ drawText(ctx,state.position,228,573,25,'#0e1641',36,'Arial');
+ ctx.fillStyle='#c0c6d8';ctx.fillRect(25,843,850,102);ctx.strokeStyle='#f0f3ff';ctx.lineWidth=4;ctx.strokeRect(25,843,850,102);
+ ctx.fillStyle='#102d8f';ctx.fillRect(31,849,838,29);drawText(ctx,`${state.lastName.toUpperCase()}.EXE`,43,871,20,'#ffffff',580,'Arial');
+ drawText(ctx,state.lastName.toUpperCase(),45,921,42,'#122657',525,'Arial');
+ drawText(ctx,`${state.firstName.toUpperCase()}  ·  ${state.club.toUpperCase()}`,849,916,20,'#354877',302,'Arial','right');
+ makeStats(ctx,1122,'#17244a',34);
+ ctx.fillStyle='#b9bfce';ctx.fillRect(580,1188,126,56);drawText(ctx,'NAICE',588,1222,20,'#13295c',108,'Arial');
+ ctx.fillStyle='#b9bfce';ctx.fillRect(699,1190,177,49);makeUpgrade(ctx,719,1222,'#13295c');
+}
+function makeSnowglobe(ctx){
+ ctx.save();ctx.beginPath();ctx.ellipse(718,600,191,257,0,0,Math.PI*2);ctx.clip();makePhoto(ctx,[530,324,370,561],1.23);ctx.restore();
+ ctx.fillStyle='#091723';ctx.fillRect(128,28,241,51);
+ drawText(ctx,'SNOWGLOBE',142,65,26,'#f8ead2',221,'Termina');
+ ctx.fillStyle='#0a1a28e8';ctx.fillRect(46,235,247,114);
+ drawText(ctx,String(state.baseOvr+state.level),55,310,75,'#f7e2bb',140,'Termina');
+ drawText(ctx,state.position,225,314,26,'#d9b786',68,'Termina');
+ ctx.fillStyle='#081724e6';ctx.fillRect(39,752,495,175);
+ drawText(ctx,state.firstName.toUpperCase(),55,801,27,'#f7ecdb',455,'Termina');
+ drawText(ctx,state.lastName.toUpperCase(),52,867,61,'#f7e0b7',471,'Termina');
+ drawText(ctx,state.club.toUpperCase(),55,903,21,'#c7a375',450,'Termina');
+ makeStats(ctx,1117,'#f9e3bb',35);
+ ctx.fillStyle='#061320';ctx.fillRect(544,1182,226,56);
+ drawText(ctx,'LEGARE29',566,1218,17,'#eac491',130,'Termina');
+ makeUpgrade(ctx,701,1218,'#eac491');
+}
+function drawMakeTemplate(ctx,theme,level){
+ const original=makeArt[state.collection];
+ if(original)ctx.drawImage(original,0,0,900,1260);
+ else{drawText(ctx,'ЗАГРУЗКА ШАБЛОНА',450,630,35,theme.ink,720,'Termina','center');return;}
+ if(state.collection==='make_darkside')makeDarkside(ctx);
+ else if(state.collection==='make_iceos')makeIceos(ctx);
+ else makeSnowglobe(ctx);
+ if(state.exclusive)drawExclusiveFrame(ctx,theme);
+}

@@ -3,9 +3,9 @@
 All notable user-visible changes are recorded here.
 
 ## Unreleased
-- Three FACEOFF MAKE collections, nine cards and six levels each, rendered through the native Card Studio layout; a separate Midnight 2027 MacKinnon card can be claimed once on 1–7 January.
-- Prepared season 3 «Полярная ночь» with free and paid tracks and three player-authored MAKE themes in Card Studio; release awaits rendered card assets and catalog entries.
-- New Year advent (11–31 December): a visible 21-day calendar; two completed matches on a Moscow day unlock its one-time reward. The three MAKE card collections and their catalog assets must be added before release.
+- Three FACEOFF MAKE collections use the original player-submitted templates from @allnw9, naice and legare29. Card Studio fills the existing portrait, OVR, name and stat regions; nine cards have six rendered levels each. A separate Midnight 2027 MacKinnon card can be claimed once on 1–7 January.
+- Prepared season 3 «Полярная ночь» with free and paid tracks and the three MAKE collections.
+- New Year advent (11–31 December): a visible 21-day calendar; two completed matches on a Moscow day unlock its one-time reward.
 - New Year groundwork (not player-facing yet): 21-day Moscow advent eligibility and stable grant keys; paid Pass+ pages no longer gate the final album milestone.
 - «Год на льду 2026»: a Telegram Mini App from the profile with swipeable, animated year-in-review screens. The stories include the first match, peak month, top opponents and best win, all from completed matches in the Moscow calendar year. Telegram initData is verified; the recap is marked preliminary before year end. No reward or database migration.
 - «Пак Global Series» for 150 ₽ (in the shop from 14.11, sold by hand through the seller, given with /gs_pack <tg_id|#id>): one card of the Global Series · Finland 2026 collection the player does not have yet, equal chances, never a repeat — three packs give the whole collection, then the offer disappears and the command refuses. Three fire exclusives of Carolina in the Global Series template, untradable, in no other pack: Aho C 83, Svechnikov RW 82, Kochetkov G 82. The card comes to the player as a picture with a caption. Launch post with the pack cover (a foil pack in the Global Series look, scripts/render_gs_pack_cover.py) to every player, the chat and the channel on 15.11 11:30 MSK.
