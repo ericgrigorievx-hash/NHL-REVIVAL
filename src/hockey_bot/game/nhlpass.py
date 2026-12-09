@@ -306,6 +306,9 @@ async def claim(
 
 
 TEMPLATE_NAMES = {
+    "make_darkside:NHL_PHILADELPHIA_39_MICHKOV": "Мичков · Тёмная сторона льда",
+    "make_darkside:NHL_MINNESOTA_97_KAPRIZOV": "Капризов · Тёмная сторона льда",
+    "make_darkside:NHL_TAMPA_BAY_86_KUCHEROV": "Кучеров · Тёмная сторона льда",
     "pass_plus:NHL_VANCOUVER_6_BOESER": "Бёзер 77 · эксклюзив",
     "pass_plus:NHL_DALLAS_24_HINTZ": "Хинц 78 · эксклюзив",
     "pass_plus:NHL_TORONTO_91_TAVARES": "Таварес 80 · карта сезона",
@@ -334,6 +337,10 @@ def reward_label(kind: str, value: object) -> str:
         return "Карта TOTW на выбор"
     if kind == "card" and value == "valhalla":
         return "Карта Вальхаллы на выбор"
+    if kind == "card" and str(value).startswith("make_"):
+        from hockey_bot.game.packs import COLLECTION_TITLES
+
+        return "Карта на выбор · " + COLLECTION_TITLES.get(str(value), str(value))
     return "Карта «Первый лёд»"
 
 

@@ -22,6 +22,9 @@ from hockey_bot.game.errors import AlreadyDone, Forbidden, GameError, NotFound
 from hockey_bot.game.ledger import change_coins
 
 COLLECTION_TITLES = {
+    "make_darkside": "Тёмная сторона льда · @allnw9",
+    "make_iceos": "IceOS 98 · naice",
+    "make_snowglobe": "Снежный шар · legare29",
     "first_line": "First Line",
     "totw": "Team of the Week",
     "totm": "Team of the Month",

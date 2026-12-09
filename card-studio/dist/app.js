@@ -120,6 +120,7 @@ function drawCollectionMotif(ctx,theme){
   ctx.restore();
 }
 function drawCard(canvas,level=state.level){
+  if(window.drawMakeCard && window.drawMakeCard(canvas,level))return;
   const ctx=canvas.getContext('2d');const w=900,h=1260;canvas.width=w;canvas.height=h;
   ctx.clearRect(0,0,w,h);ctx.save();ctx.beginPath();ctx.roundRect(0,0,w,h,26);ctx.clip();
   const theme=collections[state.collection]||collections.default;const kit=themeKit();const isS=!!kit;

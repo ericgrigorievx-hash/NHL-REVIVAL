@@ -193,8 +193,9 @@ PASS_LEVELS: tuple[tuple[int, str, object], ...] = (  # a Prediction Pass card e
 NHL_PASS_SEASONS: tuple[tuple[str, str, str, str], ...] = (
     ("s1", "Первый лёд", "2026-10-04T21:00:00+00:00", "2026-11-01T07:00:00+00:00"),
     ("s2", "Вальхалла", "2026-11-01T07:00:00+00:00", "2026-11-30T21:00:00+00:00"),
+    ("s3", "Полярная ночь", "2026-12-10T21:00:00+00:00", "2026-12-31T21:00:00+00:00"),
 )
-SEASON_COLLECTION = {"s1": "first_ice", "s2": "valhalla"}
+SEASON_COLLECTION = {"s1": "first_ice", "s2": "valhalla", "s3": "make_iceos"}
 # 800 since 12.10 (was 1400): at 10 matches a day FACEOFF Pass+ reaches level 30 in the season,
 # the free track ~21; quests give most pass XP, matches the rest
 PASS_LEVEL_XP = 800
@@ -236,6 +237,20 @@ VALHALLA_PASS_CARDS = {  # Pass+ exclusives of season 2 (collection valhalla_pas
     12: "valhalla_pass:NHL_BUFFALO_26_DAHLIN",  # 78
     30: "valhalla_pass:NHL_DALLAS_96_RANTANEN",  # 80, the card of the season
 }
+POLAR_PASS_CARDS = {
+    1: "make_darkside:NHL_PHILADELPHIA_39_MICHKOV",
+    12: "make_darkside:NHL_MINNESOTA_97_KAPRIZOV",
+    30: "make_darkside:NHL_TAMPA_BAY_86_KUCHEROV",
+}
+POLAR_FREE = {
+    1: ("card", "make_iceos"),
+    5: ("card", "make_snowglobe"),
+    10: ("card", "make_iceos"),
+    15: ("pack", "pick74"),
+    20: ("card", "make_snowglobe"),
+    25: ("pack", "pick75"),
+    30: ("card", "make_iceos"),
+}
 VALHALLA_PLUS_TOTW = (2, 8, 16, 22)
 VALHALLA_PLUS_PICKS = (4, 6, 10, 14, 18, 20, 24, 26, 28)  # a card up to 75
 VALHALLA_FREE = {  # free track, the rest of the levels: 150 coins
@@ -265,6 +280,8 @@ FORGE_ITEMS: dict[str, tuple[str, int, int | None, int, str, object]] = {
 
 def pass_plus_cards(season: str) -> dict[int, str]:
     """Exclusive cards of the paid track by level."""
+    if season == "s3":
+        return POLAR_PASS_CARDS
     return VALHALLA_PASS_CARDS if season == "s2" else PASS_PLUS_CARDS
 
 
@@ -282,6 +299,16 @@ def current_pass_cards(now: datetime | None = None) -> list[str]:
 
 def pass_rewards(track: str, level: int, season: str = "s1") -> list[tuple[str, object]]:
     """Every reward of a pass level of a season (bonus levels are > PASS_MAX_LEVEL)."""
+    if season == "s3":
+        if level > PASS_MAX_LEVEL:
+            return []
+        if track == "free":
+            return [POLAR_FREE.get(level, ("coins", 200))]
+        if level in POLAR_PASS_CARDS:
+            return [("template", (POLAR_PASS_CARDS[level], 0))]
+        if level in (5, 10, 15, 20, 25):
+            return [("card", "make_darkside")]
+        return [("lineup_xp", 300)]
     rules = PASS_RULES.get(season)
     if rules is None:
         return [pass_reward(track, level)] if level <= PASS_MAX_LEVEL else []
@@ -1594,8 +1621,11 @@ ALBUM_COLLECTIONS: tuple[str, ...] = (
     "valhalla_pass",
     "pass_plus",
     "nhl_make",
+    "make_darkside",
+    "make_iceos",
+    "make_snowglobe",
 )
-ALBUM_OPTIONAL_PAGES = frozenset({"col:pass_plus", "col:valhalla_pass"})
+ALBUM_OPTIONAL_PAGES = frozenset({"col:pass_plus", "col:valhalla_pass", "col:make_darkside"})
 ALBUM_CLUB_REWARD: tuple[str, object] = ("coins", 300)  # one club page (6 usual cards)
 ALBUM_LEAGUE_REWARD: tuple[str, object] = ("pack", "pick74")  # every club of a league
 ALBUM_COLLECTION_COINS_PER_CARD = 150  # a collection page: coins by its size, within the bounds
