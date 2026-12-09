@@ -1675,7 +1675,7 @@ CLAN_PRIZES: tuple[tuple[int, int, tuple[tuple[str, object], ...]], ...] = (
             ("coins", 5000),
             ("card", "totw"),
             ("plus", 7),
-            ("template", ("elite:NHL_VEGAS_9_EICHEL_CLAN_2027", 0)),
+            ("template", ("elite:NHL_TAMPA_BAY_77_HEDMAN_CLAN_2027", 0)),
         ),
     ),
     (
@@ -1684,7 +1684,7 @@ CLAN_PRIZES: tuple[tuple[int, int, tuple[tuple[str, object], ...]], ...] = (
         (
             ("coins", 3000),
             ("pack", "pick75"),
-            ("template", ("elite:NHL_CHICAGO_98_BEDARD_CLAN_2027", 0)),
+            ("template", ("elite:NHL_NEW_JERSEY_63_BRATT_CLAN_2027", 0)),
         ),
     ),
     (
@@ -1693,7 +1693,7 @@ CLAN_PRIZES: tuple[tuple[int, int, tuple[tuple[str, object], ...]], ...] = (
         (
             ("coins", 1500),
             ("pack", "pick74"),
-            ("template", ("elite:KHL_TRAKTOR_29_LEGARE_CLAN_2027", 0)),
+            ("template", ("elite:KHL_AVANGARD_22_POTURALSKI_CLAN_2027", 0)),
         ),
     ),
 )

@@ -14,9 +14,9 @@ from build_season_cards import import_png  # noqa: E402
 
 STATS = ("SKT", "SHT", "PAS", "HND", "DEF", "PHY")
 SPECS = (
-    ("cap_hit:NHL_VEGAS_9_EICHEL", 87, "EICHEL", "CLAN CUP · 1"),
-    ("live:NHL_CHICAGO_98_BEDARD", 86, "BEDARD", "CLAN CUP · 2–3"),
-    ("totw:KHL_TRAKTOR_LEGARE_W06", 85, "LEGARE", "CLAN CUP · 4–10"),
+    ("valhalla:NHL_TAMPA_BAY_77_HEDMAN", 87, "HEDMAN", "CLAN CUP · 1"),
+    ("totw:NHL_NEW_JERSEY_BRATT_W06", 86, "BRATT", "CLAN CUP · 2–3"),
+    ("staff:KHL_AVANGARD_22_POTURALSKI", 85, "POTURALSKI", "CLAN CUP · 4–10"),
 )
 
 
@@ -62,12 +62,11 @@ def main() -> None:
     catalog = json.loads(path.read_text(encoding="utf-8"))
     entries = build_entries(catalog)
     labels = {card["id"]: card.pop("_label") for card in entries}
-    ids = set(labels)
     catalog["cards"] = [
         card
         for card in catalog["cards"]
         if card["collection"] not in {"clan_silver", "clan_patch", "clan_rink"}
-        and card["id"] not in ids
+        and not card["id"].endswith("_CLAN_2027")
     ] + entries
     path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if "--catalog-only" in sys.argv:
