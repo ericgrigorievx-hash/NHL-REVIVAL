@@ -1,4 +1,4 @@
-"""Build three Clan Cup cards in Card Studio from existing catalog players."""
+"""Build January Clan Cup prizes using the existing Elite Card Studio layout."""
 
 from __future__ import annotations
 
@@ -14,16 +14,16 @@ from build_season_cards import import_png  # noqa: E402
 
 STATS = ("SKT", "SHT", "PAS", "HND", "DEF", "PHY")
 SPECS = (
-    ("cap_hit:NHL_VEGAS_9_EICHEL", "clan_silver", 87, "EICHEL"),
-    ("live:NHL_CHICAGO_98_BEDARD", "clan_patch", 86, "BEDARD"),
-    ("totw:KHL_TRAKTOR_LEGARE_W06", "clan_rink", 85, "LEGARE"),
+    ("cap_hit:NHL_VEGAS_9_EICHEL", 87, "EICHEL", "CLAN CUP · 1"),
+    ("live:NHL_CHICAGO_98_BEDARD", 86, "BEDARD", "CLAN CUP · 2–3"),
+    ("totw:KHL_TRAKTOR_LEGARE_W06", 85, "LEGARE", "CLAN CUP · 4–10"),
 )
 
 
 def build_entries(catalog: dict) -> list[dict]:
     by_id = {card["id"]: card for card in catalog["cards"]}
     entries = []
-    for source_id, collection, ovr, photo in SPECS:
+    for source_id, ovr, photo, label in SPECS:
         source = by_id[source_id]
         slug = (
             f"{source['league']}_{source['club'].replace(' ', '_')}_"
@@ -43,16 +43,15 @@ def build_entries(catalog: dict) -> list[dict]:
         }
         difference = ovr - source["base_ovr"]
         card.update(
-            id=f"{collection}:{slug}",
-            collection=collection,
+            id=f"elite:{slug}_CLAN_2027",
+            collection="elite",
             base_ovr=ovr,
             stats={key: max(40, min(99, source["stats"][key] + difference)) for key in STATS},
             has_photo=True,
             photo_key=photo,
-            accent={"clan_silver": "#a7bfd0", "clan_patch": "#ad2332", "clan_rink": "#173b62"}[
-                collection
-            ],
+            accent="#ff4fa3",
             images={"archive": "season_cards", "files": []},
+            _label=label,
         )
         entries.append(card)
     return entries
@@ -62,9 +61,13 @@ def main() -> None:
     path = ROOT / "data/catalog.json"
     catalog = json.loads(path.read_text(encoding="utf-8"))
     entries = build_entries(catalog)
-    collections = {card["collection"] for card in entries}
+    labels = {card["id"]: card.pop("_label") for card in entries}
+    ids = set(labels)
     catalog["cards"] = [
-        card for card in catalog["cards"] if card["collection"] not in collections
+        card
+        for card in catalog["cards"]
+        if card["collection"] not in {"clan_silver", "clan_patch", "clan_rink"}
+        and card["id"] not in ids
     ] + entries
     path.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if "--catalog-only" in sys.argv:
@@ -77,7 +80,7 @@ def main() -> None:
         jobs.append(
             {
                 "id": card["id"],
-                "collection": card["collection"],
+                "collection": "pink1",
                 "firstName": card["first_name"],
                 "lastName": card["last_name"],
                 "league": card["league"],
@@ -87,6 +90,7 @@ def main() -> None:
                 "ovr": card["base_ovr"],
                 "stats": [card["stats"][key] for key in STATS],
                 "accent": card["accent"],
+                "role": labels[card["id"]],
                 "photo": str(photo),
             }
         )

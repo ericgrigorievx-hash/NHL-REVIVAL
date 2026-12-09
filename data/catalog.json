@@ -18760,8 +18760,8 @@
       "last_name": "EICHEL",
       "number": 9,
       "position": "C",
-      "id": "clan_silver:NHL_VEGAS_9_EICHEL",
-      "collection": "clan_silver",
+      "id": "elite:NHL_VEGAS_9_EICHEL_CLAN_2027",
+      "collection": "elite",
       "base_ovr": 87,
       "stats": {
         "SKT": 88,
@@ -18773,7 +18773,7 @@
       },
       "has_photo": true,
       "photo_key": "EICHEL",
-      "accent": "#a7bfd0",
+      "accent": "#ff4fa3",
       "images": {
         "archive": "season_cards",
         "files": []
@@ -18787,8 +18787,8 @@
       "last_name": "BEDARD",
       "number": 98,
       "position": "C",
-      "id": "clan_patch:NHL_CHICAGO_98_BEDARD",
-      "collection": "clan_patch",
+      "id": "elite:NHL_CHICAGO_98_BEDARD_CLAN_2027",
+      "collection": "elite",
       "base_ovr": 86,
       "stats": {
         "SKT": 86,
@@ -18800,7 +18800,7 @@
       },
       "has_photo": true,
       "photo_key": "BEDARD",
-      "accent": "#ad2332",
+      "accent": "#ff4fa3",
       "images": {
         "archive": "season_cards",
         "files": []
@@ -18814,8 +18814,8 @@
       "last_name": "LEGARE",
       "number": 29,
       "position": "RW",
-      "id": "clan_rink:KHL_TRAKTOR_29_LEGARE",
-      "collection": "clan_rink",
+      "id": "elite:KHL_TRAKTOR_29_LEGARE_CLAN_2027",
+      "collection": "elite",
       "base_ovr": 85,
       "stats": {
         "SKT": 88,
@@ -18827,7 +18827,7 @@
       },
       "has_photo": true,
       "photo_key": "LEGARE",
-      "accent": "#173b62",
+      "accent": "#ff4fa3",
       "images": {
         "archive": "season_cards",
         "files": []

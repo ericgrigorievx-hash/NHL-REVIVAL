@@ -22,9 +22,6 @@ from hockey_bot.game.errors import AlreadyDone, Forbidden, GameError, NotFound
 from hockey_bot.game.ledger import change_coins
 
 COLLECTION_TITLES = {
-    "clan_silver": "Кубок кланов · Серебро",
-    "clan_patch": "Кубок кланов · Нашивка",
-    "clan_rink": "Кубок кланов · Лёд",
     "newyear": "Полночь 2027",
     "make_darkside": "Тёмная сторона льда · @allnw9",
     "make_iceos": "IceOS 98 · naice",

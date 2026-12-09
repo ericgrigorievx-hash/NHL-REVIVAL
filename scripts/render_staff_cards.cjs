@@ -19,7 +19,6 @@ const page = 'file://' + path.resolve(__dirname, '../card-studio/dist/index.html
   await tab.goto(page);
   await tab.evaluate(() => document.fonts.ready);
   await tab.evaluate(() => makeArtReady);
-  await tab.evaluate(() => clanArtReady);
   for (const job of jobs) {
     const photo = job.photo ? 'data:image/png;base64,' + fs.readFileSync(job.photo).toString('base64') : null;
     const levels = await tab.evaluate(async ({job, photo}) => {

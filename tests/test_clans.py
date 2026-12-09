@@ -243,7 +243,7 @@ async def test_season_results_paid_once_to_counted_members(session_factory, monk
         prize_cards = (
             await s.scalars(select(UserCard.template_id).where(UserCard.user_id == owners[0]))
         ).all()
-        assert "clan_silver:NHL_VEGAS_9_EICHEL" in prize_cards
+        assert "elite:NHL_VEGAS_9_EICHEL_CLAN_2027" in prize_cards
         note = await s.scalar(
             select(Notice).where(Notice.user_id == owners[0], Notice.kind == "clan_result")
         )

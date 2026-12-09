@@ -1675,7 +1675,7 @@ CLAN_PRIZES: tuple[tuple[int, int, tuple[tuple[str, object], ...]], ...] = (
             ("coins", 5000),
             ("card", "totw"),
             ("plus", 7),
-            ("template", ("clan_silver:NHL_VEGAS_9_EICHEL", 0)),
+            ("template", ("elite:NHL_VEGAS_9_EICHEL_CLAN_2027", 0)),
         ),
     ),
     (
@@ -1684,13 +1684,17 @@ CLAN_PRIZES: tuple[tuple[int, int, tuple[tuple[str, object], ...]], ...] = (
         (
             ("coins", 3000),
             ("pack", "pick75"),
-            ("template", ("clan_patch:NHL_CHICAGO_98_BEDARD", 0)),
+            ("template", ("elite:NHL_CHICAGO_98_BEDARD_CLAN_2027", 0)),
         ),
     ),
     (
         4,
         10,
-        (("coins", 1500), ("pack", "pick74"), ("template", ("clan_rink:KHL_TRAKTOR_29_LEGARE", 0))),
+        (
+            ("coins", 1500),
+            ("pack", "pick74"),
+            ("template", ("elite:KHL_TRAKTOR_29_LEGARE_CLAN_2027", 0)),
+        ),
     ),
 )
 # every other clan with at least CLAN_SEASON_MIN_SCORE points: a small reward to its counted members
