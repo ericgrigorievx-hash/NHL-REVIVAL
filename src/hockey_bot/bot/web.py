@@ -6,6 +6,7 @@ import logging
 from datetime import UTC, datetime
 
 from aiohttp import web
+from sqlalchemy import select
 
 from hockey_bot.bot import legal
 
@@ -22,6 +23,37 @@ ROUTES = {
 
 
 def _routes(app: web.Application, sf, settings, bot) -> None:
+    async def wrapped_page(_: web.Request) -> web.Response:
+        from hockey_bot.bot.wrapped_page import PAGE
+
+        return web.Response(
+            text=PAGE, content_type="text/html", headers={"Cache-Control": "no-store"}
+        )
+
+    async def wrapped_data(request: web.Request) -> web.Response:
+        from hockey_bot.bot.check_page import telegram_user_id
+        from hockey_bot.db.models import User
+        from hockey_bot.game.wrapped import personal
+
+        try:
+            data = await request.json()
+            init_data = str(data.get("initData", ""))
+        except (ValueError, TypeError, AttributeError):
+            return web.Response(status=400)
+        tg_id = telegram_user_id(init_data, settings.bot_token, max_age=3600)
+        if tg_id is None:
+            return web.Response(status=403)
+        async with sf() as session:
+            user = await session.scalar(select(User).where(User.tg_id == tg_id))
+            if (
+                user is None
+                or user.is_bot
+                or (settings.allowed_tg_ids is not None and tg_id not in settings.allowed_tg_ids)
+            ):
+                return web.Response(status=403)
+            result = await personal(session, user.id, 2026)
+        return web.json_response(result, headers={"Cache-Control": "no-store"})
+
     async def check_page(request: web.Request) -> web.Response:
         from hockey_bot.bot import check_page as cp
         from hockey_bot.db.models import HumanCheck
@@ -66,6 +98,8 @@ def _routes(app: web.Application, sf, settings, bot) -> None:
 
     app.router.add_get("/check", check_page)
     app.router.add_post("/api/check", check_api)
+    app.router.add_get("/wrapped/2026", wrapped_page)
+    app.router.add_post("/api/wrapped/2026", wrapped_data)
     if settings is not None and settings.stats_api_token:
         _admin_api(app, sf, settings.stats_api_token)
 

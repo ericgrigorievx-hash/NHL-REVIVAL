@@ -374,22 +374,22 @@ async def _profile_text(sf, user: User) -> str:
     return text
 
 
-async def _profile_kb(sf, user: User):
+async def _profile_kb(sf, user: User, public_url: str = ""):
     async with sf() as session:
         fresh = await session.get(User, user.id)
-    return keyboards.profile(fresh.race_notify if fresh else True)
+    return keyboards.profile(fresh.race_notify if fresh else True, public_url)
 
 
 @router.message(Command("profile"))
-async def cmd_profile(message: Message, sf, user: User) -> None:
-    kb = await _profile_kb(sf, user)
+async def cmd_profile(message: Message, sf, user: User, settings) -> None:
+    kb = await _profile_kb(sf, user, settings.public_url)
     await show(message, await _profile_text(sf, user), kb, visual="profile")
 
 
 @router.callback_query(MenuCb.filter(F.action == "profile"))
-async def on_profile(query: CallbackQuery, sf, user: User) -> None:
+async def on_profile(query: CallbackQuery, sf, user: User, settings) -> None:
     await query.answer()
-    kb = await _profile_kb(sf, user)
+    kb = await _profile_kb(sf, user, settings.public_url)
     await show(query, await _profile_text(sf, user), kb, visual="profile")
 
 

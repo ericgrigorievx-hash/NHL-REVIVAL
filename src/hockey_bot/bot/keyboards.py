@@ -483,10 +483,24 @@ def launch() -> InlineKeyboardMarkup:
     )
 
 
-def profile(race_notify: bool) -> InlineKeyboardMarkup:
+def profile(race_notify: bool, public_url: str = "") -> InlineKeyboardMarkup:
     state = "вкл" if race_notify else "выкл"
+    from aiogram.types import WebAppInfo
+
     return InlineKeyboardMarkup(
         inline_keyboard=[
+            *(
+                [
+                    [
+                        InlineKeyboardButton(
+                            text="Мой Wrapped 2026",
+                            web_app=WebAppInfo(url=public_url.rstrip("/") + "/wrapped/2026"),
+                        )
+                    ]
+                ]
+                if public_url
+                else []
+            ),
             [_btn(f"Уведомления о топе: {state}", MenuCb(action="race_toggle"))],
             [_btn("Меню", MenuCb(action="main"))],
         ]
