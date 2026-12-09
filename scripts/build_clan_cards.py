@@ -14,9 +14,9 @@ from build_season_cards import import_png  # noqa: E402
 
 STATS = ("SKT", "SHT", "PAS", "HND", "DEF", "PHY")
 SPECS = (
-    ("cap_hit:NHL_VEGAS_9_EICHEL", "clan_silver", 80, "EICHEL"),
-    ("live:NHL_CHICAGO_98_BEDARD", "clan_patch", 79, "BEDARD"),
-    ("totw:KHL_TRAKTOR_LEGARE_W06", "clan_rink", 78, "LEGARE"),
+    ("cap_hit:NHL_VEGAS_9_EICHEL", "clan_silver", 87, "EICHEL"),
+    ("live:NHL_CHICAGO_98_BEDARD", "clan_patch", 86, "BEDARD"),
+    ("totw:KHL_TRAKTOR_LEGARE_W06", "clan_rink", 85, "LEGARE"),
 )
 
 
