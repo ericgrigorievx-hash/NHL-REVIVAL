@@ -10,6 +10,13 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 STARTING_COINS = 300
+NEW_YEAR_RELEASE = "2026-12-11T21:00:00+00:00"  # 12.12 00:00 MSK
+
+
+def new_year_released(now: datetime) -> bool:
+    return now >= datetime.fromisoformat(NEW_YEAR_RELEASE)
+
+
 # The first win of a new player: a known bonus once (shown after the promo card and the match).
 # Only for a match with a rating (not a friendly, not a boss fight), for players who joined after
 # the bonus appeared or whose very first win this is.
@@ -193,7 +200,7 @@ PASS_LEVELS: tuple[tuple[int, str, object], ...] = (  # a Prediction Pass card e
 NHL_PASS_SEASONS: tuple[tuple[str, str, str, str], ...] = (
     ("s1", "Первый лёд", "2026-10-04T21:00:00+00:00", "2026-11-01T07:00:00+00:00"),
     ("s2", "Вальхалла", "2026-11-01T07:00:00+00:00", "2026-11-30T21:00:00+00:00"),
-    ("s3", "Полярная ночь", "2026-12-10T21:00:00+00:00", "2026-12-31T21:00:00+00:00"),
+    ("s3", "Полярная ночь", NEW_YEAR_RELEASE, "2027-01-01T21:00:00+00:00"),
 )
 SEASON_COLLECTION = {"s1": "first_ice", "s2": "valhalla", "s3": "make_iceos"}
 # 800 since 12.10 (was 1400): at 10 matches a day FACEOFF Pass+ reaches level 30 in the season,
@@ -243,13 +250,13 @@ POLAR_PASS_CARDS = {
     30: "make_darkside:NHL_WASHINGTON_8_OVECHKIN",
 }
 POLAR_FREE = {
-    1: ("card", "make_iceos"),
-    5: ("card", "make_snowglobe"),
-    10: ("card", "make_iceos"),
+    1: ("lineup_xp", 500),
+    5: ("pack", "pick74"),
+    10: ("lineup_xp", 750),
     15: ("pack", "pick74"),
-    20: ("card", "make_snowglobe"),
+    20: ("lineup_xp", 1000),
     25: ("pack", "pick75"),
-    30: ("card", "make_iceos"),
+    30: ("pack", "pick75"),
 }
 VALHALLA_PLUS_TOTW = (2, 8, 16, 22)
 VALHALLA_PLUS_PICKS = (4, 6, 10, 14, 18, 20, 24, 26, 28)  # a card up to 75
@@ -306,8 +313,10 @@ def pass_rewards(track: str, level: int, season: str = "s1") -> list[tuple[str, 
             return [POLAR_FREE.get(level, ("coins", 200))]
         if level in POLAR_PASS_CARDS:
             return [("template", (POLAR_PASS_CARDS[level], 0))]
-        if level in (5, 10, 15, 20, 25):
-            return [("card", "make_darkside")]
+        if level in (5, 15, 25):
+            return [("pack", "pick75")]
+        if level in (10, 20):
+            return [("lineup_xp", 1000)]
         return [("lineup_xp", 300)]
     rules = PASS_RULES.get(season)
     if rules is None:
@@ -446,7 +455,14 @@ TRADE_LOCKED_UNTIL: dict[str, str] = {
     "haunted_ice_legend": HALLOWEEN_EVENT_END,
 }
 # Card rewards from these collections never repeat a card the player already has.
-NO_DUPLICATE_COLLECTIONS = ("haunted_ice", "valhalla", "elite_pick")
+NO_DUPLICATE_COLLECTIONS = (
+    "haunted_ice",
+    "valhalla",
+    "elite_pick",
+    "make_darkside",
+    "make_iceos",
+    "make_snowglobe",
+)
 
 # --- Referral pass: rewards for friends who joined by your link and played ------------------
 # A friend counts after REFERRAL_QUALIFY_MATCHES rewarded ranked matches (friendlies do not
@@ -1659,11 +1675,10 @@ CLAN_MIN_POINTS = 15  # a member's own points in the season to get the clan's re
 CLAN_POINTS = {(True, True): 3, (False, True): 1, (True, False): 1, (False, False): 0}
 # (code, title, start, end) in UTC; the end is the moment of the results
 CLAN_SEASONS: tuple[tuple[str, str, str, str], ...] = (
-    ("ny27", "Новогодний кубок кланов", "2026-12-31T21:00:00+00:00", "2027-01-31T21:00:00+00:00"),
+    ("ny27", "Новогодний кубок кланов", NEW_YEAR_RELEASE, "2027-01-11T21:00:00+00:00"),
 )
 # Clans and «Альбом» come out with the New Year update: until then every screen, command, button
 # and link of theirs says when they open (the code is in production, hidden).
-NEW_YEAR_RELEASE = "2026-12-31T21:00:00+00:00"  # 01.01 00:00 MSK
 CLANS_OPEN_AT = NEW_YEAR_RELEASE
 ALBUM_OPEN_AT = NEW_YEAR_RELEASE
 # (first place, last place, rewards of every counted member)

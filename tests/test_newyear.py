@@ -1,15 +1,32 @@
 """New Year gift timing and generated card references."""
 
 import json
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from hockey_bot.game import advent, economy, newyear
+from hockey_bot.game import advent, album, clans, economy, newyear, nhlpass
+
+
+def test_all_new_year_features_open_together():
+    start = datetime.fromisoformat(economy.NEW_YEAR_RELEASE)
+    before = start - timedelta(seconds=1)
+    assert not economy.new_year_released(before)
+    assert advent.day_number(before) is None
+    assert not album.is_open(before) and not clans.is_open(before)
+    assert not newyear.is_open(before)
+    assert nhlpass.season_at(before) is None
+    assert economy.new_year_released(start)
+    assert advent.day_number(start) == 1
+    assert album.is_open(start) and clans.is_open(start)
+    assert newyear.is_open(start)
+    assert nhlpass.season_at(start).code == "s3"
 
 
 def test_gift_dates_moscow():
-    assert not newyear.is_open(datetime(2026, 12, 31, 20, 59, tzinfo=UTC))
-    assert newyear.is_open(datetime(2026, 12, 31, 21, tzinfo=UTC))
+    assert not economy.new_year_released(datetime(2026, 12, 11, 20, 59, tzinfo=UTC))
+    assert economy.new_year_released(datetime(2026, 12, 11, 21, tzinfo=UTC))
+    assert not newyear.is_open(datetime(2026, 12, 11, 20, 59, tzinfo=UTC))
+    assert newyear.is_open(datetime(2026, 12, 11, 21, tzinfo=UTC))
     assert newyear.is_open(datetime(2027, 1, 7, 20, 59, tzinfo=UTC))
     assert not newyear.is_open(datetime(2027, 1, 7, 21, tzinfo=UTC))
 

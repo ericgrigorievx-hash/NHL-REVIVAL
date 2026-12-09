@@ -1,4 +1,4 @@
-"""One-time New Year card shared by every player, claimed 1–7 January MSK."""
+"""One-time New Year card shared by every player, claimed 12 December–7 January MSK."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from hockey_bot.db.models import CardTemplate, RewardGrant, User
-from hockey_bot.game import loot
+from hockey_bot.game import economy, loot
 from hockey_bot.game.advent import MSK
 from hockey_bot.game.errors import AlreadyDone, GameError
 from hockey_bot.game.ledger import grant_once, lock_user
@@ -18,8 +18,9 @@ SOURCE_KEY = "newyear:2027:gift"
 
 
 def is_open(now: datetime) -> bool:
-    local = now.astimezone(MSK)
-    return datetime(2027, 1, 1, tzinfo=MSK) <= local < datetime(2027, 1, 8, tzinfo=MSK)
+    return (
+        datetime.fromisoformat(economy.NEW_YEAR_RELEASE) <= now < datetime(2027, 1, 8, tzinfo=MSK)
+    )
 
 
 async def claimed(session: AsyncSession, user_id: int) -> bool:
@@ -34,7 +35,7 @@ async def claimed(session: AsyncSession, user_id: int) -> bool:
 
 async def claim(session: AsyncSession, user: User, now: datetime) -> str:
     if not is_open(now):
-        raise GameError("Новогодний подарок доступен с 1 по 7 января.")
+        raise GameError("Новогодний подарок доступен с 12 декабря по 7 января.")
     user = await lock_user(session, user.id)
     if await claimed(session, user.id):
         raise AlreadyDone("Новогодний подарок уже получен.")

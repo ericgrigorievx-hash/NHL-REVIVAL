@@ -8,27 +8,33 @@ from hockey_bot.game.album import Page
 
 def test_advent_moscow_days():
     assert len(advent.REWARDS) == 21
-    assert advent.day_number(datetime(2026, 12, 10, 20, 59, tzinfo=UTC)) is None
-    first = datetime(2026, 12, 10, 21, tzinfo=UTC)
+    assert advent.day_number(datetime(2026, 12, 11, 20, 59, tzinfo=UTC)) is None
+    first = datetime(2026, 12, 11, 21, tzinfo=UTC)
     assert advent.day_number(first) == 1
-    assert advent.day_bounds(first) == (first, datetime(2026, 12, 11, 21, tzinfo=UTC))
-    assert advent.day_number(datetime(2026, 12, 31, 20, 59, tzinfo=UTC)) == 21
-    assert advent.day_number(datetime(2026, 12, 31, 21, tzinfo=UTC)) is None
+    assert advent.day_bounds(first) == (first, datetime(2026, 12, 12, 21, tzinfo=UTC))
+    assert advent.day_number(datetime(2027, 1, 1, 20, 59, tzinfo=UTC)) == 21
+    assert advent.day_number(datetime(2027, 1, 1, 21, tzinfo=UTC)) is None
     assert advent.source_key(1) == "advent:2026:01"
     assert advent.source_key(21) == "advent:2026:21"
 
 
-def test_advent_reward_keys_and_last_card():
+def test_advent_reward_keys_and_unique_make_choices():
     assert len({advent.source_key(day) for day in range(1, 22)}) == 21
-    assert advent.REWARDS[-1] == (
-        "template",
-        ("make_snowglobe:KHL_TRAKTOR_29_LEGARE", 0),
-    )
+    assert advent.REWARDS[-1] == ("plus", 7)
+    assert advent.REWARDS.count(("card", "make_iceos")) == 3
+    assert advent.REWARDS.count(("card", "make_snowglobe")) == 3
+    assert {"make_iceos", "make_snowglobe"} <= set(economy.NO_DUPLICATE_COLLECTIONS)
 
 
 def test_polar_pass_has_both_tracks_and_exclusives():
-    assert nhlpass.season_at(datetime(2026, 12, 10, 21, tzinfo=UTC)).code == "s3"
-    assert economy.pass_rewards("free", 1, "s3") == [("card", "make_iceos")]
+    assert nhlpass.season_at(datetime(2026, 12, 11, 21, tzinfo=UTC)).code == "s3"
+    assert economy.pass_rewards("free", 1, "s3") == [("lineup_xp", 500)]
+    assert not any(
+        kind == "card" and str(value).startswith("make_")
+        for track in ("free", "plus")
+        for level in range(1, 31)
+        for kind, value in economy.pass_rewards(track, level, "s3")
+    )
     assert economy.pass_rewards("plus", 30, "s3") == [
         ("template", ("make_darkside:NHL_WASHINGTON_8_OVECHKIN", 0))
     ]

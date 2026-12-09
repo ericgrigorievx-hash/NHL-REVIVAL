@@ -91,7 +91,7 @@ def test_pass_plus_track_is_worth_it():
         ("template", (economy.PASS_PLUS_CARDS[lvl], 0)) for lvl in (10, 20, 30)
     ]
     assert nhlpass.season_at(IN_SEASON).code == "s1"
-    assert nhlpass.season_at(datetime(2027, 1, 1, tzinfo=UTC)) is None
+    assert nhlpass.season_at(datetime(2027, 1, 2, tzinfo=UTC)) is None
 
 
 def test_pass_plus_track_has_no_coins():
@@ -136,7 +136,7 @@ async def test_give_pass_outside_a_season(session_factory):
     await player(sf, 8202)
     async with sf() as s, s.begin():
         try:
-            await admin.give_pass(s, 999, "8202", datetime(2027, 1, 1, tzinfo=UTC))
+            await admin.give_pass(s, 999, "8202", datetime(2027, 1, 2, tzinfo=UTC))
         except GameError as exc:
             assert "нет сезона" in exc.message
         else:

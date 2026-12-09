@@ -348,7 +348,7 @@ player who left waits 24 hours, so nobody hops into the winner for the prize.
 | 4–10 | 1500 coins + a card up to 74 to choose + exclusive Elite Poturalski (85 OVR) |
 | other clans with 150+ points | 500 coins |
 
-First season «Новогодний кубок кланов»: 01.01 00:00 – 01.02 00:00 MSK, with the release of clans (`CLAN_SEASONS`); the next
+First season «Новогодний кубок кланов»: 12.12 00:00 – 12.01 00:00 MSK, with the release of clans (`CLAN_SEASONS`); the next
 seasons are added to that tuple.
 
 ## «Neon Coast: Большой куш» (07.11 16:00 – 20.11 00:00 MSK, 12 days)

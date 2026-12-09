@@ -22,10 +22,12 @@ router = RouteTable("advent")
 
 def _reward_label(day: int) -> str:
     kind, value = advent.REWARDS[day - 1]
-    if kind == "template":
-        return "Эксклюзив · Легаре · Снежный шар"
     if kind == "card":
         return "Карта на выбор · " + ("IceOS 98" if value == "make_iceos" else "Снежный шар")
+    if kind == "coins":
+        return f"{value} монет"
+    if kind == "plus":
+        return f"FACEOFF+ на {value} дней"
     return pack_name(str(value))
 
 
@@ -33,7 +35,7 @@ async def _screen(target: Message | CallbackQuery, sf, user: User, note: str = "
     now = datetime.now(UTC)
     day = advent.day_number(now)
     if day is None:
-        body = "Новогодний календарь: 11–31 декабря. Каждый день сыграйте два матча."
+        body = "Новогодний календарь: 12 декабря – 1 января. Каждый день сыграйте два матча."
         rows = [[_btn("Меню", MenuCb(action="main"))]]
     else:
         async with sf() as session:

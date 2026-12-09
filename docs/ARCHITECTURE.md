@@ -38,7 +38,7 @@ the Railway runtime; its output can be prepared separately for catalog and rende
 
 ## Statistics API (read-only)
 
-Personal «Год на льду» lives at `/year/2026` and reads `/api/year/2026` via POST. The server
+Personal «Год на льду» opens on 12 December 2026 at 00:00 MSK, lives at `/year/2026` and reads `/api/year/2026` via POST. The server
 verifies Telegram Mini App `initData` against `BOT_TOKEN`, resolves the requesting user and
 returns only that user's recap. `game/wrapped.py` computes it from finished match rows using
 Moscow calendar-year boundaries; current profile totals are not annual totals. Cancelled
@@ -596,9 +596,11 @@ opens as before.
 `year-studio/` contains the React + Remotion Player frontend for `/year/2026`. Remotion is used for frame-based animations; Vite builds browser assets in a Node Docker stage. The Python runtime serves the packaged `bot/year_ui` bundle and the existing signed Telegram API; no Node process is required in production. Run `npm ci && npm run build` in `year-studio` for frontend validation. For local Python serving, copy the build into `src/hockey_bot/bot/year_ui`; a missing bundle produces HTTP 503. Local preview data belongs only in ignored `year-studio/public/preview.json`; production builds disable the public directory entirely. The recap covers the Moscow calendar year, all completed matches including bots, and marks an unfinished year provisional. Legacy Railway data is not included.
 
 ### New Year work in progress
+All New Year features open on 12 December 2026 at 00:00 MSK. The 21 Moscow calendar days run through 1 January; the Polar Night pass runs through 2 January, the first clan season through 12 January, and the one-time New Year card can be claimed through 7 January. The 2026 recap is provisional until the Moscow calendar year ends.
 The Clan Cup extends the existing `elite` collection and its Card Studio `pink1` layout. `scripts/build_clan_cards.py` derives three January 2027 player cards from the catalog and renders six upgrade levels. Clan season settlement grants one fixed, idempotent exclusive card (87/86/85 base OVR by prize range) in addition to the existing prizes. The `elite` collection is outside the album's required collection pages.
 `bot/handlers/advent.py` exposes `/advent` and a menu button only during the event. The claim runs inside a transaction, locks the player, checks two finished matches inside the current Moscow day, then records `advent:2026:<day>` and uses `loot.grant`. The configured MAKE collection IDs are a release dependency: the collections and rendered cards must exist in the catalog before this branch is deployed.
 `game/advent.py` defines the 21 Moscow calendar days, completed-match eligibility and stable grant keys. The album final milestone ignores paid Pass+ collection pages while retaining them as individual pages.
+The calendar offers exactly three choices from IceOS and three from Snowglobe; the pass does not offer extra MAKE choices. Already owned MAKE cards are excluded from later choices, so the six new designs cannot repeat in a player's collection. The paid pass still grants three distinct Darkside cards at levels 1, 12 and 30.
 
 Season s3 «Полярная ночь» reuses the 30-level pass claim and paid-track entitlement. Three MAKE collections and their rendered card images are present in the catalog. Paid MAKE pages remain visible in the album but are optional for its final milestone.
 

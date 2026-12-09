@@ -502,7 +502,7 @@ def profile(race_notify: bool, public_url: str = "") -> InlineKeyboardMarkup:
                         )
                     ]
                 ]
-                if public_url
+                if public_url and economy.new_year_released(datetime.now(UTC))
                 else []
             ),
             [_btn(f"Уведомления о топе: {state}", MenuCb(action="race_toggle"))],

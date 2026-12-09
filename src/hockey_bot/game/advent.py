@@ -13,8 +13,8 @@ from hockey_bot.game.errors import AlreadyDone, GameError
 from hockey_bot.game.ledger import grant_once, lock_user
 
 MSK = timezone(timedelta(hours=3))
-FIRST_DAY = date(2026, 12, 11)
-LAST_DAY = date(2026, 12, 31)
+FIRST_DAY = date(2026, 12, 12)
+LAST_DAY = date(2027, 1, 1)
 MATCHES_REQUIRED = 2
 # Fixed, visible rewards. The three MAKE collections are catalogued separately.
 REWARDS: tuple[tuple[str, object], ...] = (
@@ -22,23 +22,23 @@ REWARDS: tuple[tuple[str, object], ...] = (
     ("pack", "pick72"),
     ("card", "make_snowglobe"),
     ("pack", "standard"),
-    ("card", "make_iceos"),
+    ("coins", 500),
     ("pack", "pick74"),
-    ("card", "make_snowglobe"),
+    ("card", "make_iceos"),
     ("pack", "standard"),
-    ("card", "make_iceos"),
-    ("pack", "pick74"),
     ("card", "make_snowglobe"),
+    ("pack", "pick74"),
+    ("coins", 750),
     ("pack", "standard"),
     ("card", "make_iceos"),
     ("pack", "pick75"),
     ("card", "make_snowglobe"),
     ("pack", "standard"),
-    ("card", "make_iceos"),
+    ("coins", 1000),
     ("pack", "pick75"),
-    ("card", "make_snowglobe"),
-    ("card", "make_iceos"),
-    ("template", ("make_snowglobe:KHL_TRAKTOR_29_LEGARE", 0)),
+    ("plus", 3),
+    ("coins", 1500),
+    ("plus", 7),
 )
 
 
@@ -98,7 +98,7 @@ async def claim(session: AsyncSession, user: User, now: datetime) -> str:
     """Claim within the caller's transaction; lock serializes competing taps."""
     day = day_number(now)
     if day is None:
-        raise GameError("Новогодний календарь открыт с 11 по 31 декабря.")
+        raise GameError("Новогодний календарь открыт с 12 декабря по 1 января.")
     user = await lock_user(session, user.id)
     if await claimed_today(session, user.id, now):
         raise AlreadyDone("Награда этого дня уже получена.")

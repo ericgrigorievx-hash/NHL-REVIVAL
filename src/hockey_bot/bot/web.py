@@ -10,6 +10,7 @@ from aiohttp import web
 from sqlalchemy import select
 
 from hockey_bot.bot import legal
+from hockey_bot.game import economy
 
 log = logging.getLogger(__name__)
 
@@ -29,11 +30,15 @@ def _routes(app: web.Application, sf, settings, bot) -> None:
         app.router.add_static("/year/assets", year_ui / "assets")
 
     async def wrapped_page(_: web.Request) -> web.Response:
+        if not economy.new_year_released(datetime.now(UTC)):
+            return web.Response(status=404)
         if not (year_ui / "index.html").is_file():
             return web.Response(status=503, text="История года пока недоступна.")
         return web.FileResponse(year_ui / "index.html", headers={"Cache-Control": "no-store"})
 
     async def wrapped_data(request: web.Request) -> web.Response:
+        if not economy.new_year_released(datetime.now(UTC)):
+            return web.Response(status=404)
         from hockey_bot.bot.check_page import telegram_user_id
         from hockey_bot.db.models import User
         from hockey_bot.game.wrapped import personal
