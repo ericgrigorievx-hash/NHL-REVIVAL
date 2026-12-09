@@ -13,7 +13,7 @@ from hockey_bot.bot.keyboards import _btn
 from hockey_bot.bot.presentation import show
 from hockey_bot.bot.routes import RouteTable
 from hockey_bot.db.models import User
-from hockey_bot.game import advent
+from hockey_bot.game import advent, newyear
 from hockey_bot.game.errors import GameError
 from hockey_bot.game.packs import pack_name
 
@@ -83,3 +83,46 @@ async def claim_day(query: CallbackQuery, sf, user: User) -> None:
         await query.answer(exc.message, show_alert=True)
         return
     await _screen(query, sf, user, f"Получено: {reward}")
+
+
+@router.message(Command("newyear"))
+async def gift_command(message: Message, sf, user: User) -> None:
+    await _gift_screen(message, sf, user)
+
+
+@router.callback_query(MenuCb.filter(F.action == "newyear"))
+async def gift_open(query: CallbackQuery, sf, user: User) -> None:
+    await _gift_screen(query, sf, user)
+
+
+async def _gift_screen(target: Message | CallbackQuery, sf, user: User, note: str = "") -> None:
+    now = datetime.now(UTC)
+    async with sf() as session:
+        taken = await newyear.claimed(session, user.id)
+    body = "<b>Новогодний подарок</b>\nМаккиннон · Полночь 2027 · эксклюзивная карта"
+    if taken:
+        body += "\nУже получено."
+    rows = []
+    if newyear.is_open(now) and not taken:
+        rows.append([_btn("Забрать карту", MenuCb(action="newyear_claim"), "packs")])
+    rows.append([_btn("Меню", MenuCb(action="main"))])
+    if isinstance(target, CallbackQuery):
+        await target.answer()
+    await show(
+        target,
+        (note + "\n\n" if note else "") + body,
+        InlineKeyboardMarkup(inline_keyboard=rows),
+        visual="screen",
+    )
+
+
+@router.callback_query(MenuCb.filter(F.action == "newyear_claim"))
+async def gift_claim(query: CallbackQuery, sf, user: User) -> None:
+    try:
+        async with sf() as session, session.begin():
+            fresh = await session.get(User, user.id)
+            reward = await newyear.claim(session, fresh, datetime.now(UTC))
+    except GameError as exc:
+        await query.answer(exc.message, show_alert=True)
+        return
+    await _gift_screen(query, sf, user, f"Получено: {reward}")

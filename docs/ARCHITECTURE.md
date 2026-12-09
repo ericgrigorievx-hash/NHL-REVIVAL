@@ -600,3 +600,5 @@ opens as before.
 `game/advent.py` defines the 21 Moscow calendar days, completed-match eligibility and stable grant keys. It does not expose a claim or reward yet; no advent feature is active. The album final milestone ignores paid Pass+ collection pages while retaining them as individual pages.
 
 Season s3 «Полярная ночь» reuses the 30-level pass claim and paid-track entitlement. Three MAKE collections are registered in Card Studio with the submitted background art; actual rendered card images and catalog rows are still required before deploying because pass and advent rewards refer to these IDs. Paid MAKE pages remain visible in the album but are optional for its final milestone.
+
+The three MAKE collections now use native Card Studio `themeKit()` layers (`card-studio/dist/make_2027.js`); `scripts/build_make_2027_cards.py` copies verified player fields/stats from existing catalog entries, renders six levels per card through `render_staff_cards.cjs`, and imports the resulting images into `data/season_cards`. The New Year gift is a separate `ny3` Card Studio render built by `scripts/build_newyear_gift.py`. No side canvas renderer is used.

@@ -12,7 +12,7 @@ const page = 'file://' + path.resolve(__dirname, '../card-studio/dist/index.html
 (async () => {
   const jobs = JSON.parse(fs.readFileSync(jobsFile, 'utf8'));
   fs.mkdirSync(out, {recursive: true});
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath: process.env.CARD_STUDIO_CHROME || undefined});
   const tab = await browser.newPage();
   const errors = [];
   tab.on('pageerror', e => errors.push(e.message));

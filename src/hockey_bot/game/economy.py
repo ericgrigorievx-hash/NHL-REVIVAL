@@ -238,9 +238,9 @@ VALHALLA_PASS_CARDS = {  # Pass+ exclusives of season 2 (collection valhalla_pas
     30: "valhalla_pass:NHL_DALLAS_96_RANTANEN",  # 80, the card of the season
 }
 POLAR_PASS_CARDS = {
-    1: "make_darkside:NHL_PHILADELPHIA_39_MICHKOV",
+    1: "make_darkside:NHL_VEGAS_9_EICHEL",
     12: "make_darkside:NHL_MINNESOTA_97_KAPRIZOV",
-    30: "make_darkside:NHL_TAMPA_BAY_86_KUCHEROV",
+    30: "make_darkside:NHL_WASHINGTON_8_OVECHKIN",
 }
 POLAR_FREE = {
     1: ("card", "make_iceos"),

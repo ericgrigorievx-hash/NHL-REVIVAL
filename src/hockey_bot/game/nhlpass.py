@@ -306,9 +306,9 @@ async def claim(
 
 
 TEMPLATE_NAMES = {
-    "make_darkside:NHL_PHILADELPHIA_39_MICHKOV": "Мичков · Тёмная сторона льда",
+    "make_darkside:NHL_VEGAS_9_EICHEL": "Айкел · Тёмная сторона льда",
     "make_darkside:NHL_MINNESOTA_97_KAPRIZOV": "Капризов · Тёмная сторона льда",
-    "make_darkside:NHL_TAMPA_BAY_86_KUCHEROV": "Кучеров · Тёмная сторона льда",
+    "make_darkside:NHL_WASHINGTON_8_OVECHKIN": "Овечкин · Тёмная сторона льда",
     "pass_plus:NHL_VANCOUVER_6_BOESER": "Бёзер 77 · эксклюзив",
     "pass_plus:NHL_DALLAS_24_HINTZ": "Хинц 78 · эксклюзив",
     "pass_plus:NHL_TORONTO_91_TAVARES": "Таварес 80 · карта сезона",

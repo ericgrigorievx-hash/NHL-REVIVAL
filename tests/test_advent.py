@@ -30,7 +30,7 @@ def test_polar_pass_has_both_tracks_and_exclusives():
     assert nhlpass.season_at(datetime(2026, 12, 10, 21, tzinfo=UTC)).code == "s3"
     assert economy.pass_rewards("free", 1, "s3") == [("card", "make_iceos")]
     assert economy.pass_rewards("plus", 30, "s3") == [
-        ("template", ("make_darkside:NHL_TAMPA_BAY_86_KUCHEROV", 0))
+        ("template", ("make_darkside:NHL_WASHINGTON_8_OVECHKIN", 0))
     ]
     assert economy.pass_rewards("plus", 31, "s3") == []
 

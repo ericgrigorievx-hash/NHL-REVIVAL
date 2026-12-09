@@ -78,6 +78,7 @@ function themeKit(){
   if(/^(totm|tw)\d/.test(c))return {motif:drawTmMotif,header:drawTmHeader,front:drawTmFront,plate:drawTmPlate,frame:drawTmFrame};
   if(/^nc\d/.test(c))return {motif:drawNcMotif,header:drawNcHeader,front:drawNcFront,plate:drawNcPlate,frame:drawNcFrame};
   if(/^ny\d/.test(c))return {motif:drawNyMotif,header:drawNyHeader,front:drawNyFront,plate:drawNyPlate,frame:drawNyFrame};
+  if(c.startsWith('make_'))return {motif:drawMakeMotif,header:drawMakeHeader,front:drawMakeFront,plate:drawMakePlate,frame:drawMakeFrame};
   if(/^gs\d/.test(c))return {motif:drawGsMotif,header:drawGsHeader,front:drawGsFront,plate:drawGsPlate,frame:drawGsFrame};
   if(/^pink\d/.test(c))return {motif:drawPinkMotif,header:drawPinkHeader,front:drawPinkFront,plate:drawPinkPlate,frame:drawPinkFrame};
   if(/^king\d/.test(c))return {motif:drawKingMotif,header:drawKingHeader,front:drawKingFront,plate:drawKingPlate,frame:drawKingFrame};
@@ -120,7 +121,6 @@ function drawCollectionMotif(ctx,theme){
   ctx.restore();
 }
 function drawCard(canvas,level=state.level){
-  if(window.drawMakeCard && window.drawMakeCard(canvas,level))return;
   const ctx=canvas.getContext('2d');const w=900,h=1260;canvas.width=w;canvas.height=h;
   ctx.clearRect(0,0,w,h);ctx.save();ctx.beginPath();ctx.roundRect(0,0,w,h,26);ctx.clip();
   const theme=collections[state.collection]||collections.default;const kit=themeKit();const isS=!!kit;

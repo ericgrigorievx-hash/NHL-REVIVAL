@@ -3,6 +3,7 @@
 All notable user-visible changes are recorded here.
 
 ## Unreleased
+- Three FACEOFF MAKE collections, nine cards and six levels each, rendered through the native Card Studio layout; a separate Midnight 2027 MacKinnon card can be claimed once on 1–7 January.
 - Prepared season 3 «Полярная ночь» with free and paid tracks and three player-authored MAKE themes in Card Studio; release awaits rendered card assets and catalog entries.
 - New Year advent (11–31 December): a visible 21-day calendar; two completed matches on a Moscow day unlock its one-time reward. The three MAKE card collections and their catalog assets must be added before release.
 - New Year groundwork (not player-facing yet): 21-day Moscow advent eligibility and stable grant keys; paid Pass+ pages no longer gate the final album milestone.
