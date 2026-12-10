@@ -43,12 +43,16 @@ def test_october_has_twelve_cards_with_images():
 
 def test_team_of_the_month_has_the_strongest_card_of_the_game():
     """The best TOTM card is above every card of any other collection (the FACEOFF team cards
-    follow the top by design and are left out; the paid Global Series exclusives may equal it,
-    never pass it); a stronger new collection fails here."""
+    follow the regular top by design and are left out; the paid Global Series exclusives may
+    equal it, never pass it). January Clan Cup prizes are deliberately above the old ceiling."""
     cards = json.loads((project_root() / "data/catalog.json").read_text(encoding="utf-8"))["cards"]
     best = max(c["base_ovr"] for c in cards if c["collection"] == "totm")
     skip = ("totm", "staff", "global_series")
-    others = max(c["base_ovr"] for c in cards if c["collection"] not in skip)
+    others = max(
+        c["base_ovr"]
+        for c in cards
+        if c["collection"] not in skip and not c["id"].endswith("_CLAN_2027")
+    )
     assert best > others
     assert max(c["base_ovr"] for c in cards if c["collection"] == "global_series") <= best
 

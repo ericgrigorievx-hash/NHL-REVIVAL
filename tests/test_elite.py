@@ -63,7 +63,10 @@ def test_pink_avatars():
 
 
 def test_cards_of_the_event_are_in_the_catalog():
-    cards = {c["id"]: c for c in json.loads((ROOT / "data/catalog.json").read_text())["cards"]}
+    cards = {
+        c["id"]: c
+        for c in json.loads((ROOT / "data/catalog.json").read_text(encoding="utf-8"))["cards"]
+    }
     assert cards[economy.ELITE_START_CARD]["base_ovr"] == 74
     assert cards[economy.ELITE_GOAL_CARD]["base_ovr"] == 80
     assert cards[economy.ELITE_TOP_CARD]["base_ovr"] == 82

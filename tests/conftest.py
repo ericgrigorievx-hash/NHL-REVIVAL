@@ -126,6 +126,7 @@ async def session_factory(engine):
         await conn.execute(text("DELETE FROM app_settings WHERE key LIKE 'creator%'"))
         await conn.execute(text("DELETE FROM app_settings WHERE key LIKE 'hunt%'"))
         await conn.execute(text("DELETE FROM app_settings WHERE key LIKE 'elite%'"))
+        await conn.execute(text("DELETE FROM app_settings WHERE key LIKE 'neon%'"))
         await conn.execute(text("DELETE FROM app_settings WHERE key LIKE 'cframe%'"))
         await conn.execute(text("UPDATE app_settings SET value = '{\"enabled\": true}'"))
     return create_session_factory(engine)

@@ -15,9 +15,9 @@ SKIP_DATA = {"season_cards_new", "special_photos"}
 UPLOAD_LIMIT = 200 * 1024 * 1024
 UPLOAD_BUDGET = 190 * 1024 * 1024
 # The staged copies of the card images are saved again at this JPEG quality (the originals in
-# the repository are not touched). Telegram recompresses photos to about the same quality, so
-# players see no difference; it saves ~10 % of the release.
-STAGED_CARD_QUALITY = 85
+# the repository are not touched). Telegram recompresses photos too; this keeps the upload below
+# Railway's hard limit even after the New Year cards and miniapp source are added.
+STAGED_CARD_QUALITY = 80
 
 
 def shrink_cards(folder: Path) -> int:
@@ -79,6 +79,11 @@ def main():
             args.destination / name,
             ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
         )
+    shutil.copytree(
+        root / "year-studio",
+        args.destination / "year-studio",
+        ignore=shutil.ignore_patterns("node_modules", "dist", "public"),
+    )
     # every data folder and file the bot reads (achievements.json, announce, partner, ...);
     # a missing one broke match results in production, so nothing is listed by hand any more
     (args.destination / "data").mkdir(exist_ok=True)

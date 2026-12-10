@@ -1,9 +1,9 @@
 """FACEOFF team cards (collection «staff»): a personal card of every team member.
 
 economy.STAFF_CARDS binds each card to a role and a Telegram id. The OVR is not set by hand: it is
-the best base OVR of every other collection minus the role's «below» (`rating`), with the role's
-stat shape (`stats`); scripts/build_staff_cards.py writes both into data/catalog.json and renders
-the pictures. `grant_due` (runner) gives each card once to the account with its Telegram id, at
+the regular card ceiling (excluding later Clan Cup prizes) minus the role's «below» (`rating`),
+with the role's stat shape (`stats`). The build_staff_cards.py script writes both into the catalog
+and renders the pictures. `grant_due` (runner) gives each card once to its Telegram account, at
 the role's level (the Owner card fully upgraded), with a notice, and the team's interface theme.
 """
 
@@ -24,8 +24,12 @@ STAFF_THEME = "staff"  # the interface theme «Команда FACEOFF», only fo
 
 
 def top_ovr(cards: Iterable[dict]) -> int:
-    """The best base OVR of the catalog outside the staff collection."""
-    return max(int(c["base_ovr"]) for c in cards if c["collection"] != COLLECTION)
+    """The regular card ceiling; exclusive Clan Cup prizes do not raise old staff cards."""
+    return max(
+        int(c["base_ovr"])
+        for c in cards
+        if c["collection"] != COLLECTION and not c["id"].endswith("_CLAN_2027")
+    )
 
 
 def rating(role: str, top: int) -> int:
