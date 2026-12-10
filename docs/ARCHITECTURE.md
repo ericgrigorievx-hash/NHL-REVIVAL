@@ -55,6 +55,17 @@ MSK as for `/ad`, optional `cost`: the `/stats` day report and the `/ad` report 
 a 15 s timeout, at most 1000 rows. It is for the owner's tools (and an assistant with the token
 in its environment); rotate the token in the Railway variables to cut access.
 
+## Seasonal interface dressing
+
+`game/themes.seasonal_theme` defines the public New Year window (12 December 2026 through
+7 January 2027, Moscow dates). `bot/rendering.theme` applies that dressing before the stored
+`users.theme` choice, so every player sees it during the event without changing theme ownership
+or stored preferences. `bot/rendering._dress_newyear` draws its ornaments directly on screen
+images; loading frames use the same effective theme. On 8 January the stored choice becomes
+visible again automatically. Theme previews and tests can explicitly override the effective theme.
+The holiday treatment is predominantly white snow with red Santa hats and one decorated tree;
+its drawing is masked to the empty screen background so it does not cover UI text or cards.
+
 ## Match lifecycle
 
 Each match row stores `phase` (`decide` → `playback` → `decide` … → `done`), `stage`

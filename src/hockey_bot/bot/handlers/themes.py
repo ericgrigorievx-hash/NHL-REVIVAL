@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 from aiogram import F
 from aiogram.filters import Command
 from aiogram.types import CallbackQuery, Message
@@ -9,7 +11,7 @@ from aiogram.types import CallbackQuery, Message
 from hockey_bot.bot import keyboards, texts
 from hockey_bot.bot.callbacks import MenuCb
 from hockey_bot.bot.presentation import show
-from hockey_bot.bot.rendering import CURRENT_THEME
+from hockey_bot.bot.rendering import CURRENT_THEME, PREVIEW_THEME
 from hockey_bot.bot.routes import RouteTable
 from hockey_bot.db.models import User
 from hockey_bot.game import themes
@@ -52,7 +54,10 @@ async def on_switch(query: CallbackQuery, callback_data: MenuCb, sf, user: User)
         await query.answer(exc.message, show_alert=True)
         return
     name = themes.THEMES[code][0] if code in themes.THEMES else "обычное"
-    await _screen(query, sf, user, f"Оформление: {name}.")
+    note = f"Выбрано: {name}."
+    if themes.seasonal_theme(datetime.now(UTC)):
+        note += " Новогоднее оформление остаётся до 8 января; затем включится ваш выбор."
+    await _screen(query, sf, user, note)
 
 
 @router.callback_query(MenuCb.filter(F.action.startswith("theme_see_")))
@@ -65,12 +70,15 @@ async def on_preview(query: CallbackQuery, callback_data: MenuCb, sf, user: User
         await query.answer()
         return
     await query.answer()
-    CURRENT_THEME.set(code)
+    token = PREVIEW_THEME.set(code)
     name, about, source = themes.THEMES[code]
-    profile = await _profile_text(sf, user)
-    await show(
-        query,
-        profile + f"\n\nПревью оформления «{name}». {about}. Где получить: {source}.",
-        keyboards.theme_preview(code),
-        visual="profile",
-    )
+    try:
+        profile = await _profile_text(sf, user)
+        await show(
+            query,
+            profile + f"\n\nПревью оформления «{name}». {about}. Где получить: {source}.",
+            keyboards.theme_preview(code),
+            visual="profile",
+        )
+    finally:
+        PREVIEW_THEME.reset(token)

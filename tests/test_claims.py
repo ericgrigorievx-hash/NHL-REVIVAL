@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import random
+from datetime import UTC, datetime
 from io import BytesIO
 
 from PIL import Image
@@ -56,8 +57,8 @@ def test_theme_dressing_only_for_its_owner(monkeypatch):
     plain = rendering.render_summary("Профиль\nРейтинг: 1000")
     from hockey_bot.game import themes
 
-    assert set(themes.THEMES) == set(rendering.THEME_ASSETS)  # every theme has its art
-    for code in themes.THEMES:
+    assert set(rendering.THEME_ASSETS) == set(themes.THEMES) | {"newyear"}
+    for code in rendering.THEME_ASSETS:
         monkeypatch.setattr(rendering, "THEME_OVERRIDE", code)
         dressed = rendering.render_summary("Профиль\nРейтинг: 1000")
         with Image.open(BytesIO(plain)) as a, Image.open(BytesIO(dressed)) as b:
@@ -66,9 +67,17 @@ def test_theme_dressing_only_for_its_owner(monkeypatch):
     with Image.open(BytesIO(boss)) as c:
         assert c.height == 1000  # the event's own screens stay as they are
     monkeypatch.setattr(rendering, "THEME_OVERRIDE", None)
-    assert rendering.theme() is None  # nobody gets a theme by date any more
+    assert rendering.theme(datetime(2026, 12, 11, 20, 59, tzinfo=UTC)) is None
     token = rendering.CURRENT_THEME.set("steampunk")
     try:
-        assert rendering.theme() == "steampunk"
+        assert rendering.theme(datetime(2026, 12, 11, 20, 59, tzinfo=UTC)) == "steampunk"
+        assert rendering.theme(datetime(2026, 12, 11, 21, tzinfo=UTC)) == "newyear"
+        assert rendering.theme(datetime(2027, 1, 7, 20, 59, tzinfo=UTC)) == "newyear"
+        assert rendering.theme(datetime(2027, 1, 7, 21, tzinfo=UTC)) == "steampunk"
+        preview = rendering.PREVIEW_THEME.set("steampunk")
+        try:
+            assert rendering.theme(datetime(2026, 12, 11, 21, tzinfo=UTC)) == "steampunk"
+        finally:
+            rendering.PREVIEW_THEME.reset(preview)
     finally:
         rendering.CURRENT_THEME.reset(token)
