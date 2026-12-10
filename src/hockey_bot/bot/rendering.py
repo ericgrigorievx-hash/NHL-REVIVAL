@@ -355,18 +355,20 @@ def _dress_newyear(image: Image.Image) -> Image.Image:
         )
         draw.ellipse((x - width - 2, y + 54, x - width + 34, y + 64), fill="#f8fbfa")
         draw.ellipse((x + width - 34, y + 54, x + width + 2, y + 64), fill="#f8fbfa")
-    for level in range(7):
-        branch_y = base - 25 - level * 17
-        reach = 45 - level * 4
+    for level in range(6):
+        branch_y = base - 30 - level * 18
+        reach = 53 - level * 7
         for side in (-1, 1):
-            tip_x, tip_y = x + side * reach, branch_y + 15
-            draw.line((x, branch_y - 10, tip_x, tip_y), fill="#0e4237", width=4)
-            for step in range(1, 5):
-                bx = x + side * reach * step / 5
-                by = branch_y - 10 + 25 * step / 5
-                draw.line((bx, by, bx + side * 8, by - 7), fill="#2a7b62", width=2)
-            if level % 2 == 0:
-                draw.ellipse((tip_x - 8, tip_y - 4, tip_x + 7, tip_y + 3), fill="#f8fbfa")
+            draw.line(
+                (x + side * 5, branch_y - 8, x + side * reach, branch_y + 9),
+                fill="#2d8066",
+                width=3,
+            )
+            draw.line(
+                (x + side * reach // 2, branch_y + 2, x + side * (reach // 2 + 11), branch_y - 5),
+                fill="#98bba8",
+                width=2,
+            )
     for ox, oy, color in (
         (-37, -67, "#c52e47"),
         (33, -76, "#d8ae5d"),
