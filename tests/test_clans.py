@@ -256,7 +256,7 @@ def test_screen_texts():
     home = screens.home_text(IN_SEASON, SEASON, None, None, None, 0, 0, 0)
     assert "Создать свой клан" in home and "1 место" in home
     before = screens.season_line(SEASON, SEASON.start - timedelta(days=1))
-    assert "начнётся 12.12" in before
+    assert "начнётся 10.12" in before
     assert "итоги 12.01" in screens.season_line(SEASON, IN_SEASON)
     clan = Clan(id=1, name="Волки", owner_id=1, invite="abc", is_open=True)
     text = screens.home_text(IN_SEASON, SEASON, clan, "owner", 2, 40, 3, 4)
@@ -320,9 +320,9 @@ async def test_closed_until_the_new_year(session_factory):
         try:
             anna = await onboard(tg, dp, bot, 9171, "Анна", "Играть за НХЛ")
             await anna.send("/clan")
-            await wait_for(tg, 9171, "Кланы откроются 12.12")
+            await wait_for(tg, 9171, "Кланы откроются 10.12")
             await anna.send("/start cl_abc123")
-            await wait_for(tg, 9171, "Кланы откроются 12.12")
+            await wait_for(tg, 9171, "Кланы откроются 10.12")
             async with session_factory() as s:
                 assert await s.scalar(select(func.count()).select_from(Clan)) == 0
         finally:

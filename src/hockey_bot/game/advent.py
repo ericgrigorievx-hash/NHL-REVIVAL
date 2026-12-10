@@ -13,8 +13,8 @@ from hockey_bot.game.errors import AlreadyDone, GameError
 from hockey_bot.game.ledger import grant_once, lock_user
 
 MSK = timezone(timedelta(hours=3))
-FIRST_DAY = date(2026, 12, 12)
-LAST_DAY = date(2027, 1, 1)
+FIRST_DAY = date(2026, 12, 10)
+LAST_DAY = date(2026, 12, 30)
 MATCHES_REQUIRED = 2
 # Fixed, visible rewards. The three MAKE collections are catalogued separately.
 REWARDS: tuple[tuple[str, object], ...] = (
@@ -98,7 +98,7 @@ async def claim(session: AsyncSession, user: User, now: datetime) -> str:
     """Claim within the caller's transaction; lock serializes competing taps."""
     day = day_number(now)
     if day is None:
-        raise GameError("Новогодний календарь открыт с 12 декабря по 1 января.")
+        raise GameError("Новогодний календарь открыт с 10 по 30 декабря.")
     user = await lock_user(session, user.id)
     if await claimed_today(session, user.id, now):
         raise AlreadyDone("Награда этого дня уже получена.")

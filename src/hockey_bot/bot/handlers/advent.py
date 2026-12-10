@@ -35,7 +35,7 @@ async def _screen(target: Message | CallbackQuery, sf, user: User, note: str = "
     now = datetime.now(UTC)
     day = advent.day_number(now)
     if day is None:
-        body = "Новогодний календарь: 12 декабря – 1 января. Каждый день сыграйте два матча."
+        body = "Новогодний календарь: 10–30 декабря. Каждый день сыграйте два матча."
         rows = [[_btn("Меню", MenuCb(action="main"))]]
     else:
         async with sf() as session:

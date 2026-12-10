@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 STARTING_COINS = 300
-NEW_YEAR_RELEASE = "2026-12-11T21:00:00+00:00"  # 12.12 00:00 MSK
+NEW_YEAR_RELEASE = "2026-12-09T21:00:00+00:00"  # 10.12 00:00 MSK
 
 
 def new_year_released(now: datetime) -> bool:

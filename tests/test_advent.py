@@ -8,12 +8,12 @@ from hockey_bot.game.album import Page
 
 def test_advent_moscow_days():
     assert len(advent.REWARDS) == 21
-    assert advent.day_number(datetime(2026, 12, 11, 20, 59, tzinfo=UTC)) is None
-    first = datetime(2026, 12, 11, 21, tzinfo=UTC)
+    assert advent.day_number(datetime(2026, 12, 9, 20, 59, tzinfo=UTC)) is None
+    first = datetime(2026, 12, 9, 21, tzinfo=UTC)
     assert advent.day_number(first) == 1
-    assert advent.day_bounds(first) == (first, datetime(2026, 12, 12, 21, tzinfo=UTC))
-    assert advent.day_number(datetime(2027, 1, 1, 20, 59, tzinfo=UTC)) == 21
-    assert advent.day_number(datetime(2027, 1, 1, 21, tzinfo=UTC)) is None
+    assert advent.day_bounds(first) == (first, datetime(2026, 12, 10, 21, tzinfo=UTC))
+    assert advent.day_number(datetime(2026, 12, 30, 20, 59, tzinfo=UTC)) == 21
+    assert advent.day_number(datetime(2026, 12, 30, 21, tzinfo=UTC)) is None
     assert advent.source_key(1) == "advent:2026:01"
     assert advent.source_key(21) == "advent:2026:21"
 
@@ -27,7 +27,7 @@ def test_advent_reward_keys_and_unique_make_choices():
 
 
 def test_polar_pass_has_both_tracks_and_exclusives():
-    assert nhlpass.season_at(datetime(2026, 12, 11, 21, tzinfo=UTC)).code == "s3"
+    assert nhlpass.season_at(datetime(2026, 12, 9, 21, tzinfo=UTC)).code == "s3"
     assert economy.pass_rewards("free", 1, "s3") == [("lineup_xp", 500)]
     assert not any(
         kind == "card" and str(value).startswith("make_")

@@ -23,10 +23,10 @@ def test_all_new_year_features_open_together():
 
 
 def test_gift_dates_moscow():
-    assert not economy.new_year_released(datetime(2026, 12, 11, 20, 59, tzinfo=UTC))
-    assert economy.new_year_released(datetime(2026, 12, 11, 21, tzinfo=UTC))
-    assert not newyear.is_open(datetime(2026, 12, 11, 20, 59, tzinfo=UTC))
-    assert newyear.is_open(datetime(2026, 12, 11, 21, tzinfo=UTC))
+    assert not economy.new_year_released(datetime(2026, 12, 9, 20, 59, tzinfo=UTC))
+    assert economy.new_year_released(datetime(2026, 12, 9, 21, tzinfo=UTC))
+    assert not newyear.is_open(datetime(2026, 12, 9, 20, 59, tzinfo=UTC))
+    assert newyear.is_open(datetime(2026, 12, 9, 21, tzinfo=UTC))
     assert newyear.is_open(datetime(2027, 1, 7, 20, 59, tzinfo=UTC))
     assert not newyear.is_open(datetime(2027, 1, 7, 21, tzinfo=UTC))
 

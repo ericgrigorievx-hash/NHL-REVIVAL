@@ -35,7 +35,7 @@ async def claimed(session: AsyncSession, user_id: int) -> bool:
 
 async def claim(session: AsyncSession, user: User, now: datetime) -> str:
     if not is_open(now):
-        raise GameError("Новогодний подарок доступен с 12 декабря по 7 января.")
+        raise GameError("Новогодний подарок доступен с 10 декабря по 7 января.")
     user = await lock_user(session, user.id)
     if await claimed(session, user.id):
         raise AlreadyDone("Новогодний подарок уже получен.")

@@ -67,11 +67,11 @@ def test_theme_dressing_only_for_its_owner(monkeypatch):
     with Image.open(BytesIO(boss)) as c:
         assert c.height == 1000  # the event's own screens stay as they are
     monkeypatch.setattr(rendering, "THEME_OVERRIDE", None)
-    assert rendering.theme(datetime(2026, 12, 11, 20, 59, tzinfo=UTC)) is None
+    assert rendering.theme(datetime(2026, 12, 9, 20, 59, tzinfo=UTC)) is None
     token = rendering.CURRENT_THEME.set("steampunk")
     try:
-        assert rendering.theme(datetime(2026, 12, 11, 20, 59, tzinfo=UTC)) == "steampunk"
-        assert rendering.theme(datetime(2026, 12, 11, 21, tzinfo=UTC)) == "newyear"
+        assert rendering.theme(datetime(2026, 12, 9, 20, 59, tzinfo=UTC)) == "steampunk"
+        assert rendering.theme(datetime(2026, 12, 9, 21, tzinfo=UTC)) == "newyear"
         assert rendering.theme(datetime(2027, 1, 7, 20, 59, tzinfo=UTC)) == "newyear"
         assert rendering.theme(datetime(2027, 1, 7, 21, tzinfo=UTC)) == "steampunk"
         preview = rendering.PREVIEW_THEME.set("steampunk")
