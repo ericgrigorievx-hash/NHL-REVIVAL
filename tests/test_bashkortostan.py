@@ -18,6 +18,14 @@ from hockey_bot.paths import project_root
 from .test_game_services import new_player
 
 
+@pytest.fixture
+def event_now(monkeypatch):
+    now = datetime.now(UTC)
+    monkeypatch.setattr(economy, "BS_EVENT_START", (now - timedelta(days=1)).isoformat())
+    monkeypatch.setattr(economy, "BS_EVENT_END", (now + timedelta(days=1)).isoformat())
+    return now
+
+
 def test_exclusives_are_in_the_catalog_with_images_and_untradable():
     cards = json.loads((project_root() / "data/catalog.json").read_text(encoding="utf-8"))["cards"]
     by_id = {c["id"]: c for c in cards}
@@ -137,13 +145,13 @@ def test_event_screen_and_menu_button():
 
 
 @pytest.mark.db
-async def test_khusnutdinov_for_25_rewarded_wins_once(session_factory):
+async def test_khusnutdinov_for_25_rewarded_wins_once(session_factory, event_now):
     from hockey_bot.game.errors import GameError
     from hockey_bot.game.ledger import grant_once
 
     sf = session_factory
     uid = await new_player(sf, 6702)
-    now = datetime.now(UTC)
+    now = event_now
     async with sf() as s, s.begin():
         user = await s.get(User, uid)
         with pytest.raises(GameError):
@@ -168,14 +176,14 @@ async def test_khusnutdinov_for_25_rewarded_wins_once(session_factory):
 
 
 @pytest.mark.db
-async def test_admin_check_finds_by_nick_and_shows_wins_and_claim(session_factory):
+async def test_admin_check_finds_by_nick_and_shows_wins_and_claim(session_factory, event_now):
     from sqlalchemy import update
 
     from hockey_bot.game.ledger import grant_once
 
     sf = session_factory
     uid = await new_player(sf, 6703)
-    now = datetime.now(UTC)
+    now = event_now
     async with sf() as s, s.begin():
         await s.execute(update(User).where(User.id == uid).values(display_name="Treezy"))
         for i in range(economy.BS_EVENT_WINS + 2):

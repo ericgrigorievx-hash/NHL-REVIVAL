@@ -106,7 +106,8 @@ python scripts/stage_deploy.py <new-release-directory>
 railway up <new-release-directory> --path-as-root --project 741df132-1007-47c4-9fe4-646c4e896628 --service bot --environment production --detach
 ```
 
-The staging script copies an explicit allowlist and verifies all 2124 card images.
+The staging script copies the Remotion miniapp source, verifies every catalog card image and
+compresses staged JPEG copies to fit Railway's upload limit. Originals remain unchanged.
 It excludes `.env`, Git metadata, caches, tests and original archives. Save the previous
 successful deployment ID before uploading. Inspect deployment status and startup logs;
 if startup fails, redeploy that previous successful deployment from Railway.

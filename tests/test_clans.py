@@ -16,6 +16,7 @@ from hockey_bot.db.models import (
     Notice,
     Pack,
     User,
+    UserCard,
 )
 from hockey_bot.game import clans, economy
 from hockey_bot.game.errors import AlreadyDone, Forbidden, GameError, NotEnoughCoins
@@ -239,6 +240,10 @@ async def test_season_results_paid_once_to_counted_members(session_factory, monk
         assert got[owners[2]] == 0 and got[helper] == 0
         packs = (await s.scalars(select(Pack.pack_type).where(Pack.user_id == owners[0]))).all()
         assert "pick:totw" in packs
+        prize_cards = (
+            await s.scalars(select(UserCard.template_id).where(UserCard.user_id == owners[0]))
+        ).all()
+        assert "elite:NHL_TAMPA_BAY_77_HEDMAN_CLAN_2027" in prize_cards
         note = await s.scalar(
             select(Notice).where(Notice.user_id == owners[0], Notice.kind == "clan_result")
         )
@@ -251,8 +256,8 @@ def test_screen_texts():
     home = screens.home_text(IN_SEASON, SEASON, None, None, None, 0, 0, 0)
     assert "Создать свой клан" in home and "1 место" in home
     before = screens.season_line(SEASON, SEASON.start - timedelta(days=1))
-    assert "начнётся 01.01" in before
-    assert "итоги 01.02" in screens.season_line(SEASON, IN_SEASON)
+    assert "начнётся 10.12" in before
+    assert "итоги 12.01" in screens.season_line(SEASON, IN_SEASON)
     clan = Clan(id=1, name="Волки", owner_id=1, invite="abc", is_open=True)
     text = screens.home_text(IN_SEASON, SEASON, clan, "owner", 2, 40, 3, 4)
     assert "глава" in text and "для награды нужно" in text and "<b>2</b>" in text
@@ -315,9 +320,9 @@ async def test_closed_until_the_new_year(session_factory):
         try:
             anna = await onboard(tg, dp, bot, 9171, "Анна", "Играть за НХЛ")
             await anna.send("/clan")
-            await wait_for(tg, 9171, "Кланы откроются 01.01")
+            await wait_for(tg, 9171, "Кланы откроются 10.12")
             await anna.send("/start cl_abc123")
-            await wait_for(tg, 9171, "Кланы откроются 01.01")
+            await wait_for(tg, 9171, "Кланы откроются 10.12")
             async with session_factory() as s:
                 assert await s.scalar(select(func.count()).select_from(Clan)) == 0
         finally:

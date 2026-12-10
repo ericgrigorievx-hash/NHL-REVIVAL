@@ -1,0 +1,35 @@
+import React,{useEffect,useRef,useState} from 'react';
+import{createRoot}from'react-dom/client';
+import{Player}from'@remotion/player';
+import{AbsoluteFill,useCurrentFrame,interpolate,spring,useVideoConfig}from'remotion';
+import './style.css';
+let data;
+const monthNames=['ЯНВАРЬ','ФЕВРАЛЬ','МАРТ','АПРЕЛЬ','МАЙ','ИЮНЬ','ИЮЛЬ','АВГУСТ','СЕНТЯБРЬ','ОКТЯБРЬ','НОЯБРЬ','ДЕКАБРЬ'];
+const colors=['#eee8d8','#ff653d','#bca4f2','#113d37','#f5d44e','#e7e5df'];
+const names=['Начало','Твой лёд','Шайбы','На кураже','Твой пик','Финальная карточка'];
+const LEN=180;
+function Scene({scene}){const f=useCurrentFrame()%LEN;const{fps}=useVideoConfig();const p=spring({frame:f,fps,config:{damping:18}});const count=n=>Math.round(interpolate(f,[10,60],[0,n],{extrapolateLeft:'clamp',extrapolateRight:'clamp'}));return <AbsoluteFill style={{background:colors[scene],color:scene===3?'#e4f49e':'#17251e',padding:30,fontFamily:'Arial,sans-serif',overflow:'hidden'}}>
+<header>FACEOFF <span>2026 / ГОД НА ЛЬДУ</span></header>
+{scene===0&&<><div className="orb" style={{rotate:`${f*.3}deg`,scale:p}}><div/><div/></div><div className="intro" style={{translate:`0 ${(1-p)*100}px`}}>ЭТО<br/>БЫЛ<br/><i>ТВОЙ</i><br/>ЛЁД.</div><div className="stamp" style={{rotate:`${-12+Math.sin(f/20)*3}deg`}}>{data.matches} МАТЧЕЙ<br/>ОДНА ИСТОРИЯ</div><footer>Прокрути свой год заново. →</footer></>}
+{scene===1&&<><div className="eyebrow">ТЫ ВЫХОДИЛ НА ЛЁД</div><div className="giant" style={{scale:p}}>{count(data.matches)}</div><div className="times">РАЗ.</div><div className="ribbon" style={{translate:`${-f*1.1}px 0`,rotate:'-9deg'}}>ВБРАСЫВАНИЕ / ЕЩЁ ОДИН МАТЧ / ВБРАСЫВАНИЕ</div><div className="scorebox"><b>{data.wins}<small>ПОБЕДЫ</small></b><span>:</span><b>{data.matches-data.wins}<small>ПОРАЖЕНИЙ</small></b></div><footer>Каждая игра оставила след.</footer></>}
+{scene===2&&<><div className="eyebrow">ТВОЙ ГОЛЕВОЙ СЛЕД</div><div className="pucks">{Array.from({length:Math.min(data.goals,30)},(_,i)=><div key={i} style={{opacity:f>i*2?1:0,translate:`0 ${f>i*2?0:30}px`,rotate:`${i*13}deg`}}/>)}</div><div className="goalcount" style={{translate:`${(1-p)*120}px 0`}}>{count(data.goals)}<span>ШАЙБЫ.<br/>ТВОИ.</span></div><footer>{data.goals} забито / {data.conceded} пропущено<br/>Сухие цифры. Громкие моменты.</footer></>}
+{scene===3&&<><div className="eyebrow">ПОЙМАЛ ВОЛНУ</div><div className="rings">{[0,1,2,3,4].map(i=><div key={i} style={{width:170+i*100,height:170+i*100,scale:1+Math.sin(f/25+i)*.04}}/>)}</div><div className="streak" style={{scale:p}}>{data.best_streak}</div><div className="streaktext">ПОБЕДЫ<br/><i>ПОДРЯД.</i></div><footer>Твоя лучшая серия за год.<br/>Было трудно остановиться.</footer></>}
+{scene===4&&<><div className="eyebrow">ТВОЙ МЕСЯЦ СИЛЫ</div><h1 style={{translate:`0 ${(1-p)*80}px`}}>{monthNames[data.peak_month.month-1]}<br/><i>ЗАБРАЛ<br/>ЛЁД.</i></h1><div className="bars">{data.monthly_matches.map((n,i)=><div key={i}><b style={{height:interpolate(f,[20+i*8,65+i*8],[0,n/Math.max(...data.monthly_matches,1)*145],{extrapolateLeft:'clamp',extrapolateRight:'clamp'}),background:i===data.peak_month.month-1?'#17251e':'#a48c29'}}><span>{n}</span></b><small>{monthNames[i].slice(0,3)}</small></div>)}</div><footer>{data.peak_month.games} из {data.matches} матчей — в месяце-пике.<br/>Вот когда ты был в игре чаще всего.</footer></>}
+{scene===5&&<><div className="ticket" style={{rotate:`${-4+(1-p)*20}deg`,scale:.9+p*.1}}><div className="tickethead">FACEOFF / ЛИЧНЫЙ СЕЗОН</div><h2>ГОД<br/>НА ЛЬДУ<span>2026</span></h2><div className="ticketgrid"><div><b>{data.matches}</b>МАТЧЕЙ</div><div><b>{data.goals}</b>ШАЙБЫ</div><div><b>{data.wins}</b>ПОБЕДЫ</div><div><b>{data.best_streak}</b>ПОДРЯД</div></div><div className="barcode">|||| ||| |||||| ||| || |||||| ||||</div><small>{data.provisional?'ПРЕДВАРИТЕЛЬНЫЕ ИТОГИ':'ИТОГИ ГОДА'} · КАЛЕНДАРНЫЙ 2026</small></div><footer>Следующая история начинается<br/>с одного вбрасывания.</footer></>}
+</AbsoluteFill>}
+function Film(){const frame=useCurrentFrame();const phase=frame%LEN;const fade=interpolate(phase,[0,12,168,179],[0,1,1,0],{extrapolateRight:'clamp'});return <AbsoluteFill style={{background:'#17251e'}}><AbsoluteFill style={{opacity:fade,transform:`scale(${1+(1-fade)*.025})`}}><Scene scene={Math.min(5,Math.floor(frame/LEN))}/></AbsoluteFill></AbsoluteFill>}
+function App(){
+ const ref=useRef(null);const[active,setActive]=useState(0);const[playing,setPlaying]=useState(false);const[ready,setReady]=useState(false);const[error,setError]=useState('');
+ useEffect(()=>{let alive=true;async function load(){try{
+  const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
+  const response=import.meta.env.DEV?await fetch('/year/preview.json'):await fetch('/api/year/2026',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg?.initData||''})});
+  if(!response.ok)throw Error('Открой итоги из своего профиля в Telegram.');
+  const result=await response.json();if(!alive)return;data=result;
+  if(!data.matches){setError('Твоя история ещё впереди. Сыграй первый матч — и возвращайся.');return}setReady(true);
+ }catch(e){if(alive)setError(e.message)}}load();return()=>{alive=false}},[]);
+ useEffect(()=>{if(!ready)return;const player=ref.current;const frame=e=>setActive(Math.min(5,Math.floor(e.detail.frame/LEN)));const play=()=>setPlaying(true);const pause=()=>setPlaying(false);player.addEventListener('frameupdate',frame);player.addEventListener('play',play);player.addEventListener('pause',pause);return()=>{player.removeEventListener('frameupdate',frame);player.removeEventListener('play',play);player.removeEventListener('pause',pause)}},[ready]);
+ const jump=i=>{ref.current?.seekTo(i*LEN+90);ref.current?.pause()};
+ if(!ready)return <div className="loading"><strong>FACEOFF</strong><p role="status">{error||'Собираем твою историю…'}</p></div>;
+ return <div className="shell"><aside><div className="brand">FACEOFF</div><h2>Твой год.<br/>В движении.</h2><p>Персональные итоги<br/>на реальных данных.</p><nav>{names.map((n,i)=><button className={active===i?'selected':''} key={n} onClick={()=>jump(i)}><span>0{i+1}</span>{n} ↗</button>)}</nav><small>{data.provisional?'Предварительные итоги':'Итоги'} 2026<br/>Календарный год · МСК<br/>Все завершённые матчи, включая ботов</small></aside><div className="phone"><div className="progress">{names.map((n,i)=><button key={n} aria-label={n} aria-current={active===i?'step':undefined} onClick={()=>jump(i)} style={{background:active===i?'#f5d44e':'#647368'}}/>)}</div><Player ref={ref} component={Film} compositionWidth={390} compositionHeight={780} durationInFrames={LEN*6} fps={30} initialFrame={15} style={{width:'100%'}} loop controls={false} autoPlay={false}/><div className="nav"><button aria-label="Предыдущая сцена" onClick={()=>jump(Math.max(0,active-1))}>←</button><button onClick={()=>{playing?ref.current?.pause():ref.current?.play()}}>{playing?'Пауза':'Смотреть мой год'}</button><button aria-label="Следующая сцена" onClick={()=>jump(Math.min(5,active+1))}>→</button></div></div></div>
+}
+createRoot(document.getElementById('root')).render(<App/>);

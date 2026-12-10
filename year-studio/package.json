@@ -1,0 +1,1 @@
+{"private":true,"type":"module","scripts":{"dev":"vite --host 127.0.0.1","build":"vite build"},"dependencies":{"react":"^19.0.0","react-dom":"^19.0.0","remotion":"4.0.549","@remotion/player":"4.0.549","vite":"^6.0.0"},"devDependencies":{}}

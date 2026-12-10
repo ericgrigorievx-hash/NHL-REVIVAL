@@ -140,7 +140,8 @@ async def test_card_of_the_day_once_and_any_new_live_card_gets_the_form(session_
     async with sf() as s, s.begin():
         tpl = await live.daily(s, now)
         assert tpl is not None and tpl.id != FREE and tpl.collection == "live"
-        await live.update_form(s, {tpl.id: {"gameLog": [{"points": 2}] * 2}}, {})
+        games = [{"decision": "W"}] * 4 if tpl.position == "G" else [{"points": 2}] * 2
+        await live.update_form(s, {tpl.id: {"gameLog": games}}, {})
         await s.execute(sql_update(User).where(User.id == uid).values(coins=10_000))
     async with sf() as s:
         view = await shop.view(s, await s.get(User, uid), now)

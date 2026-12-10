@@ -66,9 +66,13 @@ def _event_buttons(now) -> list:
     """Buttons of the events running now, the most important first: Halloween (the main
     event: its button is the one on the main menu), the hunt, the chat event, Steampunk (the
     main event from 16.11, so before Salavat), Salavat, then the season NHL vs KHL event."""
-    from hockey_bot.game import community, halloween, hunt
+    from hockey_bot.game import advent, community, halloween, hunt, newyear
 
     found = []
+    if advent.day_number(now) is not None:
+        found.append(_btn("Новогодний календарь", MenuCb(action="advent"), "gift", "success"))
+    if newyear.is_open(now):
+        found.append(_btn("Новогодний подарок", MenuCb(action="newyear"), "gift", "success"))
     from hockey_bot.game import elite, neon, trick
 
     neon_btn = (
@@ -483,10 +487,24 @@ def launch() -> InlineKeyboardMarkup:
     )
 
 
-def profile(race_notify: bool) -> InlineKeyboardMarkup:
+def profile(race_notify: bool, public_url: str = "") -> InlineKeyboardMarkup:
     state = "вкл" if race_notify else "выкл"
+    from aiogram.types import WebAppInfo
+
     return InlineKeyboardMarkup(
         inline_keyboard=[
+            *(
+                [
+                    [
+                        InlineKeyboardButton(
+                            text="Мой год на льду · 2026",
+                            web_app=WebAppInfo(url=public_url.rstrip("/") + "/year/2026"),
+                        )
+                    ]
+                ]
+                if public_url and economy.new_year_released(datetime.now(UTC))
+                else []
+            ),
             [_btn(f"Уведомления о топе: {state}", MenuCb(action="race_toggle"))],
             [_btn("Меню", MenuCb(action="main"))],
         ]

@@ -38,6 +38,15 @@ the Railway runtime; its output can be prepared separately for catalog and rende
 
 ## Statistics API (read-only)
 
+Personal «Год на льду» opens on 12 December 2026 at 00:00 MSK, lives at `/year/2026` and reads `/api/year/2026` via POST. The server
+verifies Telegram Mini App `initData` against `BOT_TOKEN`, resolves the requesting user and
+returns only that user's recap. `game/wrapped.py` computes it from finished match rows using
+Moscow calendar-year boundaries; current profile totals are not annual totals. Cancelled
+matches are excluded. The recap includes first match, top opponents and peak month from the
+stored finish times. The profile button uses `PUBLIC_URL` and is absent when it is unset.
+No annual data is persisted or granted as a reward. The earlier game databases are separate
+and are not queried by this feature.
+
 The bot's web server (`bot/web.py`, port `PORT`) serves `/api/admin/report` (GET, `since` in
 MSK as for `/ad`, optional `cost`: the `/stats` day report and the `/ad` report as JSON) and
 `/api/admin/sql` (POST `{"sql": "..."}`), only when `STATS_API_TOKEN` is set and only with
@@ -45,6 +54,17 @@ MSK as for `/ad`, optional `cost`: the `/stats` day report and the `/ad` report 
 `game/stats.readonly_sql`: one statement, a `READ ONLY` transaction that is always rolled back,
 a 15 s timeout, at most 1000 rows. It is for the owner's tools (and an assistant with the token
 in its environment); rotate the token in the Railway variables to cut access.
+
+## Seasonal interface dressing
+
+`game/themes.seasonal_theme` defines the public New Year window (12 December 2026 through
+7 January 2027, Moscow dates). `bot/rendering.theme` applies that dressing before the stored
+`users.theme` choice, so every player sees it during the event without changing theme ownership
+or stored preferences. `bot/rendering._dress_newyear` draws its ornaments directly on screen
+images; loading frames use the same effective theme. On 8 January the stored choice becomes
+visible again automatically. Theme previews and tests can explicitly override the effective theme.
+The holiday treatment is predominantly white snow with red Santa hats and one decorated tree;
+its drawing is masked to the empty screen background so it does not cover UI text or cards.
 
 ## Match lifecycle
 
@@ -581,3 +601,18 @@ one taken a moment ago on another device never blocks the rest or pays twice. Th
 was taken in one «Собрано автоматически» block; a failure of the whole step is logged and the shop
 opens as before.
 
+
+### Animated calendar recap frontend
+
+`year-studio/` contains the React + Remotion Player frontend for `/year/2026`. Remotion is used for frame-based animations; Vite builds browser assets in a Node Docker stage. The Python runtime serves the packaged `bot/year_ui` bundle and the existing signed Telegram API; no Node process is required in production. Run `npm ci && npm run build` in `year-studio` for frontend validation. For local Python serving, copy the build into `src/hockey_bot/bot/year_ui`; a missing bundle produces HTTP 503. Local preview data belongs only in ignored `year-studio/public/preview.json`; production builds disable the public directory entirely. The recap covers the Moscow calendar year, all completed matches including bots, and marks an unfinished year provisional. Legacy Railway data is not included.
+
+### New Year work in progress
+All New Year features open on 12 December 2026 at 00:00 MSK. The 21 Moscow calendar days run through 1 January; the Polar Night pass runs through 2 January, the first clan season through 12 January, and the one-time New Year card can be claimed through 7 January. The 2026 recap is provisional until the Moscow calendar year ends.
+The Clan Cup extends the existing `elite` collection and its Card Studio `pink1` layout. `scripts/build_clan_cards.py` derives three January 2027 player cards from the catalog and renders six upgrade levels. Clan season settlement grants one fixed, idempotent exclusive card (87/86/85 base OVR by prize range) in addition to the existing prizes. The `elite` collection is outside the album's required collection pages.
+`bot/handlers/advent.py` exposes `/advent` and a menu button only during the event. The claim runs inside a transaction, locks the player, checks two finished matches inside the current Moscow day, then records `advent:2026:<day>` and uses `loot.grant`. The configured MAKE collection IDs are a release dependency: the collections and rendered cards must exist in the catalog before this branch is deployed.
+`game/advent.py` defines the 21 Moscow calendar days, completed-match eligibility and stable grant keys. The album final milestone ignores paid Pass+ collection pages while retaining them as individual pages.
+The calendar offers exactly three choices from IceOS and three from Snowglobe; the pass does not offer extra MAKE choices. Already owned MAKE cards are excluded from later choices, so the six new designs cannot repeat in a player's collection. The paid pass still grants three distinct Darkside cards at levels 1, 12 and 30.
+
+Season s3 «Полярная ночь» reuses the 30-level pass claim and paid-track entitlement. Three MAKE collections and their rendered card images are present in the catalog. Paid MAKE pages remain visible in the album but are optional for its final milestone.
+
+The three MAKE collections use newly generated clean backgrounds based on the submitted designs (`card-studio/dist/assets/make/*-clean.jpg`); the submitted JPGs remain alongside them as untouched references. The backgrounds have empty field surfaces, so no baked-in sample lettering needs to be hidden. `make_art_data.js` embeds the generated backgrounds as data URLs so local canvas exports remain readable. `themeKit()` selects each field layout inside `drawCard()`; `make_2027.js` places portraits and editable Studio state in the intended OVR, name and stat regions. `scripts/build_make_2027_cards.py` copies verified player fields/stats from existing catalog entries, renders six levels per card through `render_staff_cards.cjs`, and imports the resulting images into `data/season_cards`. The New Year gift is a separate `ny3` Card Studio render built by `scripts/build_newyear_gift.py`.

@@ -7,12 +7,25 @@ The player switches between his themes and the usual look; the choice is users.t
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from hockey_bot.db.models import RewardGrant, User
+from hockey_bot.game import economy
 from hockey_bot.game.errors import GameError
 from hockey_bot.game.ledger import grant_once
+
+NEW_YEAR_THEME_END = datetime(2027, 1, 7, 21, tzinfo=UTC)  # 08.01 00:00 MSK
+
+
+def seasonal_theme(now: datetime) -> str | None:
+    """Public holiday dressing; stored theme choices are untouched."""
+    if datetime.fromisoformat(economy.NEW_YEAR_RELEASE) <= now < NEW_YEAR_THEME_END:
+        return "newyear"
+    return None
+
 
 # code: (name, short description, where it comes from)
 THEMES: dict[str, tuple[str, str, str]] = {

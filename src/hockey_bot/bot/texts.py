@@ -1445,7 +1445,11 @@ def themes_text(have: list[str], current: str | None) -> str:
     lines = [icon("profile", "🎨") + "<b>Оформление</b>", ""]
     lines.append("Оформление меняет вид всех экранов бота только для вас.")
     now = th.THEMES[current][0] if current in th.THEMES else "обычное"
-    lines.append(f"Сейчас: <b>{now}</b>")
+    if th.seasonal_theme(datetime.now(UTC)):
+        lines.append("Сейчас: <b>Новый год</b> — для всех до 8 января 00:00 МСК.")
+        lines.append(f"После праздников вернётся выбранное оформление: {now}.")
+    else:
+        lines.append(f"Сейчас: <b>{now}</b>")
     lines.append("")
     for code, (name, about, source) in th.THEMES.items():
         mark = "есть" if code in have else f"только в наборе «{source}»"

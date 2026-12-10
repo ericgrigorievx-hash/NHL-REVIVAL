@@ -78,6 +78,8 @@ function themeKit(){
   if(/^(totm|tw)\d/.test(c))return {motif:drawTmMotif,header:drawTmHeader,front:drawTmFront,plate:drawTmPlate,frame:drawTmFrame};
   if(/^nc\d/.test(c))return {motif:drawNcMotif,header:drawNcHeader,front:drawNcFront,plate:drawNcPlate,frame:drawNcFrame};
   if(/^ny\d/.test(c))return {motif:drawNyMotif,header:drawNyHeader,front:drawNyFront,plate:drawNyPlate,frame:drawNyFrame};
+  if(c.startsWith('make_'))return {layout:drawMakeTemplate};
+  if(c.startsWith('clan_'))return {layout:drawClanTemplate};
   if(/^gs\d/.test(c))return {motif:drawGsMotif,header:drawGsHeader,front:drawGsFront,plate:drawGsPlate,frame:drawGsFrame};
   if(/^pink\d/.test(c))return {motif:drawPinkMotif,header:drawPinkHeader,front:drawPinkFront,plate:drawPinkPlate,frame:drawPinkFrame};
   if(/^king\d/.test(c))return {motif:drawKingMotif,header:drawKingHeader,front:drawKingFront,plate:drawKingPlate,frame:drawKingFrame};
@@ -124,6 +126,9 @@ function drawCard(canvas,level=state.level){
   ctx.clearRect(0,0,w,h);ctx.save();ctx.beginPath();ctx.roundRect(0,0,w,h,26);ctx.clip();
   const theme=collections[state.collection]||collections.default;const kit=themeKit();const isS=!!kit;
   const wash=ctx.createLinearGradient(0,100,800,820);wash.addColorStop(0,theme.surfaceA);wash.addColorStop(1,theme.surfaceB);ctx.fillStyle=wash;ctx.fillRect(0,0,w,h);
+  // Author-supplied MAKE art has its own field geometry; the Studio still owns
+  // the player state, upgrade levels, preview and export for these layouts.
+  if(kit?.layout){kit.layout(ctx,theme,level);ctx.restore();return;}
   drawCollectionMotif(ctx,theme);
   const collectionAccent=ctx.createLinearGradient(0,0,w,0);collectionAccent.addColorStop(0,theme.accentA||state.accent);collectionAccent.addColorStop(1,theme.accentB||state.accent);ctx.fillStyle=collectionAccent;ctx.fillRect(0,0,w,12);
   if(isS)kit.header(ctx,theme);else{drawText(ctx,theme.label,48,65,state.collection==='default'?24:22,theme.ink,570);

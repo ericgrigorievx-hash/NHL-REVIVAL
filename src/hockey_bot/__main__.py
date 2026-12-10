@@ -57,6 +57,7 @@ async def run() -> None:
     race = None
     community_sync = None
     announce_task = None
+    year_broadcast_task = None
     realsync = None
     from hockey_bot.loop_watchdog import LoopWatchdog
 
@@ -70,6 +71,14 @@ async def run() -> None:
         await presentation.configure(sf)
         await bot.set_my_commands(COMMANDS)
         await bot.delete_webhook(drop_pending_updates=False)
+
+        if settings.is_production:
+            from hockey_bot.bot.year_broadcast import enqueue_once, send_pending
+
+            await enqueue_once(sf, settings.public_url)
+            year_broadcast_task = asyncio.create_task(
+                send_pending(bot, sf, settings.public_url), name="year_review_broadcast"
+            )
 
         runner.start()
         if settings.web_port:
@@ -142,6 +151,8 @@ async def run() -> None:
             await community_sync.stop()
         if announce_task is not None:
             announce_task.cancel()
+        if year_broadcast_task is not None:
+            year_broadcast_task.cancel()
         if realsync is not None:
             await realsync.stop()
         if runner is not None:

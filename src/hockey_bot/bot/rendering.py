@@ -213,12 +213,21 @@ def canvas(height: int) -> tuple[Image.Image, ImageDraw.ImageDraw]:
 # --- Themes: the player's chosen decorations over every screen --------------------------------
 THEME_OVERRIDE: str | None = None  # "" = never, a code = always (previews and tests)
 CURRENT_THEME: ContextVar[str | None] = ContextVar("current_theme", default=None)
+PREVIEW_THEME: ContextVar[str | None] = ContextVar("preview_theme", default=None)
 
 
 def theme(now: datetime | None = None) -> str | None:
     """Theme of the player this screen is drawn for (set by the user middleware / notifier)."""
     if THEME_OVERRIDE is not None:
         return THEME_OVERRIDE or None
+    preview = PREVIEW_THEME.get()
+    if preview is not None:
+        return preview
+    from hockey_bot.game import themes
+
+    seasonal = themes.seasonal_theme(now or datetime.now(UTC))
+    if seasonal:
+        return seasonal
     return CURRENT_THEME.get()
 
 
@@ -234,6 +243,7 @@ THEME_ASSETS["valhalla"] = ("valhalla_theme", "va", "Вальхалла · FACEO
 THEME_ASSETS["staff"] = ("staff_theme", "st", "Команда FACEOFF", "#f5c542")
 # art: scripts/render_elite_theme.py (hearts and sparkles of the Card Studio template Pink Elite)
 THEME_ASSETS["elite"] = ("elite_theme", "el", "Элита FACEOFF", "#ff4fa3")
+THEME_ASSETS["newyear"] = ("", "", "НОВЫЙ ГОД · FACEOFF 2027", "#b8293f")
 
 
 @lru_cache(maxsize=8)
@@ -245,6 +255,8 @@ def _deco(name: str, code: str = "halloween") -> Image.Image:
 
 def dress(image: Image.Image, code: str = "halloween") -> Image.Image:
     """Corner art (behind the content) in the top-right corner, a themed strip below."""
+    if code == "newyear":
+        return _dress_newyear(image)
     ground, web, bats = _deco("ground", code), _deco("web", code), _deco("bats", code)
     strip = 150
     out = Image.new("RGBA", (image.width, image.height + strip), BG)
@@ -264,6 +276,125 @@ def dress(image: Image.Image, code: str = "halloween") -> Image.Image:
     draw = ImageDraw.Draw(out)
     _, _, caption_text, color = THEME_ASSETS[code]
     eyebrow(draw, (PAD, out.height - 58), caption_text, color=color)
+    image.close()
+    return out.convert("RGB")
+
+
+def _dress_newyear(image: Image.Image) -> Image.Image:
+    """A snowy frame, garland, Santa hats and a decorated fir; no binary asset."""
+    strip = 150
+    out = Image.new("RGBA", (image.width, image.height + strip), BG)
+    out.paste(image.convert("RGBA"), (0, 0))
+    overlay = Image.new("RGBA", image.size)
+    draw = ImageDraw.Draw(overlay)
+    snow = (248, 252, 251, 235)
+    gold = (218, 184, 111, 230)
+    red = (180, 39, 57, 245)
+    # A thin garland joins the hats to the snowy top edge. The mask below preserves text/cards.
+    draw.line(
+        ((640, 12), (740, 25), (845, 40), (950, 27), (1080, 14)), fill=gold, width=3, joint="curve"
+    )
+    for x, wire_y, end_y, size in ((782, 33, 143, 61), (995, 21, 179, 54)):
+        draw.line((x, wire_y, x, end_y - size + 8), fill=gold, width=2)
+        draw.polygon(
+            (
+                (x - size // 2, end_y),
+                (x + 5, end_y - size),
+                (x + size // 2, end_y - size // 2),
+                (x + size, end_y),
+            ),
+            fill=red,
+        )
+        draw.ellipse((x - 5, end_y - size - 5, x + 17, end_y - size + 17), fill=snow)
+        draw.rounded_rectangle(
+            (x - size // 2 - 7, end_y - 10, x + size + 7, end_y + 12), 10, fill=snow
+        )
+    for x, y, radius in ((943, 80, 19), (858, 208, 13), (1006, 285, 11)):
+        for dx, dy in (
+            (radius, 0),
+            (0, radius),
+            (radius * 0.7, radius * 0.7),
+            (radius * 0.7, -radius * 0.7),
+        ):
+            draw.line((x - dx, y - dy, x + dx, y + dy), fill=snow, width=3)
+        draw.ellipse((x - 3, y - 3, x + 3, y + 3), fill=gold)
+    for i in range(34):
+        x = 625 + (i * 193) % 430
+        y = 53 + (i * 131) % 325
+        radius = 1 + i % 3
+        draw.ellipse((x - radius, y - radius, x + radius, y + radius), fill=snow)
+    draw.polygon(
+        ((0, 0), (1080, 0), (1080, 16), (820, 26), (612, 12), (387, 24), (168, 14), (0, 25)),
+        fill=snow,
+    )
+    free = image.convert("L").point(lambda value: 255 if value <= 16 else 0)
+    overlay.putalpha(ImageChops.multiply(overlay.getchannel("A"), free))
+    out.alpha_composite(overlay, (0, 0))
+    draw = ImageDraw.Draw(out)
+    top = image.height
+    draw.rectangle((0, top, out.width, out.height), fill="#d5e8ed")
+    # Rounded, layered snowbanks across the entire foot of every screen.
+    for x, width, y in ((-120, 450, top + 35), (250, 490, top + 60), (680, 500, top + 30)):
+        draw.ellipse((x, y, x + width, y + 175), fill="#e6f2f4")
+    for x, width, y in ((-180, 630, top + 80), (310, 670, top + 75), (800, 450, top + 74)):
+        draw.ellipse((x, y, x + width, y + 210), fill="#f8fbfa")
+    # The fir has separate boughs, snow on each tier, a trunk and varied ornaments.
+    x, base = 958, out.height - 8
+    draw.rectangle((x - 8, base - 43, x + 8, base + 6), fill="#715340")
+    for width, rise in ((86, 107), (69, 130), (49, 150)):
+        y = base - rise
+        draw.polygon(
+            (
+                (x, y - 24),
+                (x - width // 2, y + 38),
+                (x - width, y + 62),
+                (x + width, y + 62),
+                (x + width // 2, y + 38),
+            ),
+            fill="#175d4b",
+        )
+        draw.ellipse((x - width - 2, y + 54, x - width + 34, y + 64), fill="#f8fbfa")
+        draw.ellipse((x + width - 34, y + 54, x + width + 2, y + 64), fill="#f8fbfa")
+    for level in range(6):
+        branch_y = base - 30 - level * 18
+        reach = 53 - level * 7
+        for side in (-1, 1):
+            draw.line(
+                (x + side * 5, branch_y - 8, x + side * reach, branch_y + 9),
+                fill="#2d8066",
+                width=3,
+            )
+            draw.line(
+                (x + side * reach // 2, branch_y + 2, x + side * (reach // 2 + 11), branch_y - 5),
+                fill="#98bba8",
+                width=2,
+            )
+    for ox, oy, color in (
+        (-37, -67, "#c52e47"),
+        (33, -76, "#d8ae5d"),
+        (-24, -98, "#d8ae5d"),
+        (13, -117, "#c52e47"),
+        (2, -60, "#d8ae5d"),
+    ):
+        draw.ellipse((x + ox - 5, base + oy - 5, x + ox + 5, base + oy + 5), fill=color)
+    draw.polygon(
+        (
+            (x, base - 170),
+            (x + 6, base - 158),
+            (x + 19, base - 156),
+            (x + 9, base - 147),
+            (x + 12, base - 134),
+            (x, base - 141),
+            (x - 12, base - 134),
+            (x - 9, base - 147),
+            (x - 19, base - 156),
+            (x - 6, base - 158),
+        ),
+        fill="#d8ae5d",
+    )
+    draw.ellipse((x - 112, base - 18, x + 112, base + 72), fill="#f8fbfa")
+    draw.line((PAD, top + 16, out.width - PAD, top + 16), fill="#a9ccd1", width=2)
+    eyebrow(draw, (PAD, out.height - 58), "НОВЫЙ ГОД · FACEOFF 2027", color="#a4243d")
     image.close()
     return out.convert("RGB")
 

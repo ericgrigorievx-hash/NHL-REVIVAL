@@ -1,4 +1,6 @@
 .git
+**/node_modules
+year-studio/public/preview.json
 .github
 .venv
 venv

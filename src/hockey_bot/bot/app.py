@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from hockey_bot.bot import keyboards
 from hockey_bot.bot.handlers import (
     admin,
+    advent,
     album,
     bashkortostan,
     clans,
@@ -146,6 +147,7 @@ def build_dispatcher(
     dp.include_router(admin.build_router(settings.admin_ids))
     dp.include_router(legal.router.build())
     dp.include_router(halloween.router.build())
+    dp.include_router(advent.router.build())
     dp.include_router(trick.router.build())
     dp.include_router(steampunk.router.build())
     dp.include_router(bashkortostan.router.build())

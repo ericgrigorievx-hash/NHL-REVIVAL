@@ -16,6 +16,10 @@ from hockey_bot.sim.ratings import position_fit, team_ratings
 from hockey_bot.sim.types import SLOTS, STAT_KEYS, Lineup, PlayerCard
 
 COLLECTION_NAMES = {
+    "make_darkside": "Тёмная сторона льда · @allnw9",
+    "make_iceos": "IceOS 98 · naice",
+    "make_snowglobe": "Снежный шар · legare29",
+    "newyear": "Полночь 2027",
     "default": "Default",
     "first_line": "First Line",
     "totw": "Team of the Week",

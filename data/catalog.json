@@ -18472,6 +18472,366 @@
         "archive": "season_cards",
         "files": []
       }
+    },
+    {
+      "league": "NHL",
+      "club": "COLORADO",
+      "club_ru": "Колорадо Эвеланш",
+      "first_name": "NATHAN",
+      "last_name": "MACKINNON",
+      "number": 29,
+      "position": "C",
+      "id": "newyear:NHL_COLORADO_29_MACKINNON",
+      "collection": "newyear",
+      "base_ovr": 80,
+      "stats": {
+        "SKT": 79,
+        "SHT": 83,
+        "PAS": 85,
+        "HND": 84,
+        "DEF": 75,
+        "PHY": 80
+      },
+      "has_photo": true,
+      "photo_key": "MACKINNON",
+      "accent": "#ffd166",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "league": "NHL",
+      "club": "VEGAS",
+      "club_ru": "Вегас Голден Найтс",
+      "first_name": "JACK",
+      "last_name": "EICHEL",
+      "number": 9,
+      "position": "C",
+      "id": "make_darkside:NHL_VEGAS_9_EICHEL",
+      "collection": "make_darkside",
+      "base_ovr": 80,
+      "stats": {
+        "SKT": 81,
+        "SHT": 81,
+        "PAS": 83,
+        "HND": 82,
+        "DEF": 77,
+        "PHY": 78
+      },
+      "has_photo": true,
+      "photo_key": "EICHEL",
+      "maker": "@allnw9",
+      "accent": "#ff6060",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "league": "NHL",
+      "club": "MINNESOTA",
+      "club_ru": "Миннесота Уайлд",
+      "first_name": "KIRILL",
+      "last_name": "KAPRIZOV",
+      "number": 97,
+      "position": "LW",
+      "id": "make_darkside:NHL_MINNESOTA_97_KAPRIZOV",
+      "collection": "make_darkside",
+      "base_ovr": 81,
+      "stats": {
+        "SKT": 83,
+        "SHT": 84,
+        "PAS": 81,
+        "HND": 83,
+        "DEF": 77,
+        "PHY": 80
+      },
+      "has_photo": true,
+      "photo_key": "KAPRIZOV",
+      "maker": "@allnw9",
+      "accent": "#ff6060",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "league": "NHL",
+      "club": "WASHINGTON",
+      "club_ru": "Вашингтон Кэпиталз",
+      "first_name": "ALEXANDER",
+      "last_name": "OVECHKIN",
+      "number": 8,
+      "position": "LW",
+      "id": "make_darkside:NHL_WASHINGTON_8_OVECHKIN",
+      "collection": "make_darkside",
+      "base_ovr": 82,
+      "stats": {
+        "SKT": 84,
+        "SHT": 85,
+        "PAS": 82,
+        "HND": 84,
+        "DEF": 78,
+        "PHY": 81
+      },
+      "has_photo": true,
+      "photo_key": "OVECHKIN",
+      "maker": "@allnw9",
+      "accent": "#ff6060",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "league": "NHL",
+      "club": "SAN JOSE",
+      "club_ru": "Сан-Хосе Шаркс",
+      "first_name": "MACKLIN",
+      "last_name": "CELEBRINI",
+      "number": 71,
+      "position": "C",
+      "id": "make_iceos:NHL_SAN_JOSE_71_CELEBRINI",
+      "collection": "make_iceos",
+      "base_ovr": 77,
+      "stats": {
+        "SKT": 77,
+        "SHT": 76,
+        "PAS": 80,
+        "HND": 79,
+        "DEF": 71,
+        "PHY": 73
+      },
+      "has_photo": true,
+      "photo_key": "CELEBRINI",
+      "maker": "naice",
+      "accent": "#2e62cf",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "league": "NHL",
+      "club": "CHICAGO",
+      "club_ru": "Чикаго Блэкхокс",
+      "first_name": "CONNOR",
+      "last_name": "BEDARD",
+      "number": 98,
+      "position": "C",
+      "id": "make_iceos:NHL_CHICAGO_98_BEDARD",
+      "collection": "make_iceos",
+      "base_ovr": 78,
+      "stats": {
+        "SKT": 78,
+        "SHT": 77,
+        "PAS": 81,
+        "HND": 80,
+        "DEF": 72,
+        "PHY": 74
+      },
+      "has_photo": true,
+      "photo_key": "BEDARD",
+      "maker": "naice",
+      "accent": "#2e62cf",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "league": "NHL",
+      "club": "MINNESOTA",
+      "club_ru": "Миннесота Уайлд",
+      "first_name": "QUINN",
+      "last_name": "HUGHES",
+      "number": 43,
+      "position": "LD",
+      "id": "make_iceos:NHL_MINNESOTA_43_HUGHES",
+      "collection": "make_iceos",
+      "base_ovr": 79,
+      "stats": {
+        "SKT": 82,
+        "SHT": 77,
+        "PAS": 84,
+        "HND": 81,
+        "DEF": 79,
+        "PHY": 74
+      },
+      "has_photo": true,
+      "photo_key": "HUGHES",
+      "maker": "naice",
+      "accent": "#2e62cf",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "league": "KHL",
+      "club": "TRAKTOR",
+      "club_ru": "Трактор",
+      "first_name": "NATHAN",
+      "last_name": "LEGARE",
+      "number": 29,
+      "position": "RW",
+      "id": "make_snowglobe:KHL_TRAKTOR_29_LEGARE",
+      "collection": "make_snowglobe",
+      "base_ovr": 78,
+      "stats": {
+        "SKT": 81,
+        "SHT": 81,
+        "PAS": 79,
+        "HND": 80,
+        "DEF": 72,
+        "PHY": 75
+      },
+      "has_photo": true,
+      "photo_key": "LEGARE",
+      "maker": "legare29",
+      "accent": "#d9b577",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "league": "KHL",
+      "club": "SOCHI",
+      "club_ru": "Сочи",
+      "first_name": "NIKITA",
+      "last_name": "GUSEV",
+      "number": null,
+      "position": "C",
+      "id": "make_snowglobe:KHL_SOCHI_0_GUSEV",
+      "collection": "make_snowglobe",
+      "base_ovr": 79,
+      "stats": {
+        "SKT": 80,
+        "SHT": 80,
+        "PAS": 83,
+        "HND": 82,
+        "DEF": 76,
+        "PHY": 77
+      },
+      "has_photo": true,
+      "photo_key": "GUSEV",
+      "maker": "legare29",
+      "accent": "#d9b577",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "league": "KHL",
+      "club": "SKA",
+      "club_ru": "СКА",
+      "first_name": "NIKOLAI",
+      "last_name": "GOLDOBIN",
+      "number": 87,
+      "position": "LW",
+      "id": "make_snowglobe:KHL_SKA_87_GOLDOBIN",
+      "collection": "make_snowglobe",
+      "base_ovr": 80,
+      "stats": {
+        "SKT": 82,
+        "SHT": 84,
+        "PAS": 80,
+        "HND": 83,
+        "DEF": 75,
+        "PHY": 78
+      },
+      "has_photo": true,
+      "photo_key": "GOLDOBIN",
+      "maker": "legare29",
+      "accent": "#d9b577",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "league": "NHL",
+      "club": "TAMPA_BAY",
+      "club_ru": "Тампа-Бэй Лайтнинг",
+      "first_name": "VICTOR",
+      "last_name": "HEDMAN",
+      "number": 77,
+      "position": "LD",
+      "id": "elite:NHL_TAMPA_BAY_77_HEDMAN_CLAN_2027",
+      "collection": "elite",
+      "base_ovr": 87,
+      "stats": {
+        "SKT": 87,
+        "SHT": 87,
+        "PAS": 89,
+        "HND": 87,
+        "DEF": 90,
+        "PHY": 89
+      },
+      "has_photo": true,
+      "photo_key": "HEDMAN",
+      "accent": "#ff4fa3",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "league": "NHL",
+      "club": "NEW JERSEY",
+      "club_ru": "Нью-Джерси Девилз",
+      "first_name": "JESPER",
+      "last_name": "BRATT",
+      "number": 63,
+      "position": "LW",
+      "id": "elite:NHL_NEW_JERSEY_63_BRATT_CLAN_2027",
+      "collection": "elite",
+      "base_ovr": 86,
+      "stats": {
+        "SKT": 89,
+        "SHT": 89,
+        "PAS": 87,
+        "HND": 88,
+        "DEF": 80,
+        "PHY": 83
+      },
+      "has_photo": true,
+      "photo_key": "BRATT",
+      "accent": "#ff4fa3",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
+    },
+    {
+      "league": "KHL",
+      "club": "AVANGARD",
+      "club_ru": "Авангард",
+      "first_name": "ANDREW",
+      "last_name": "POTURALSKI",
+      "number": 22,
+      "position": "C",
+      "id": "elite:KHL_AVANGARD_22_POTURALSKI_CLAN_2027",
+      "collection": "elite",
+      "base_ovr": 85,
+      "stats": {
+        "SKT": 85,
+        "SHT": 84,
+        "PAS": 87,
+        "HND": 85,
+        "DEF": 86,
+        "PHY": 83
+      },
+      "has_photo": true,
+      "photo_key": "POTURALSKI",
+      "accent": "#ff4fa3",
+      "images": {
+        "archive": "season_cards",
+        "files": []
+      }
     }
   ]
 }

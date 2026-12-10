@@ -65,6 +65,8 @@ def reward_label(kind: str, value: object) -> str:
         return f"FACEOFF+ на {value} дней"
     if kind == "card" and value == "totw":
         return "карта TOTW на выбор"
+    if kind == "template" and isinstance(value, tuple):
+        return "эксклюзивная карта «Элита FACEOFF»"
     if kind == "pack":
         from hockey_bot.game.packs import pack_name
 

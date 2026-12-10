@@ -459,6 +459,21 @@ class Broadcast(Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
+class CampaignDelivery(Base):
+    """One delivery per player for a named, one-time bot announcement."""
+
+    __tablename__ = "campaign_deliveries"
+    __table_args__ = (Index("ix_campaign_deliveries_pending", "campaign_key", "status"),)
+
+    campaign_key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    status: Mapped[str] = mapped_column(String(16), default="pending", server_default="pending")
+    attempted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    error: Mapped[str | None] = mapped_column(String(120))
+
+
 # --- Prepared for week 2: shop, Telegram Stars, premium, TOTW, Prediction Pass ---------------
 
 

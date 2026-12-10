@@ -10,6 +10,13 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 STARTING_COINS = 300
+NEW_YEAR_RELEASE = "2026-12-09T21:00:00+00:00"  # 10.12 00:00 MSK
+
+
+def new_year_released(now: datetime) -> bool:
+    return now >= datetime.fromisoformat(NEW_YEAR_RELEASE)
+
+
 # The first win of a new player: a known bonus once (shown after the promo card and the match).
 # Only for a match with a rating (not a friendly, not a boss fight), for players who joined after
 # the bonus appeared or whose very first win this is.
@@ -193,8 +200,9 @@ PASS_LEVELS: tuple[tuple[int, str, object], ...] = (  # a Prediction Pass card e
 NHL_PASS_SEASONS: tuple[tuple[str, str, str, str], ...] = (
     ("s1", "Первый лёд", "2026-10-04T21:00:00+00:00", "2026-11-01T07:00:00+00:00"),
     ("s2", "Вальхалла", "2026-11-01T07:00:00+00:00", "2026-11-30T21:00:00+00:00"),
+    ("s3", "Полярная ночь", NEW_YEAR_RELEASE, "2027-01-01T21:00:00+00:00"),
 )
-SEASON_COLLECTION = {"s1": "first_ice", "s2": "valhalla"}
+SEASON_COLLECTION = {"s1": "first_ice", "s2": "valhalla", "s3": "make_iceos"}
 # 800 since 12.10 (was 1400): at 10 matches a day FACEOFF Pass+ reaches level 30 in the season,
 # the free track ~21; quests give most pass XP, matches the rest
 PASS_LEVEL_XP = 800
@@ -236,6 +244,20 @@ VALHALLA_PASS_CARDS = {  # Pass+ exclusives of season 2 (collection valhalla_pas
     12: "valhalla_pass:NHL_BUFFALO_26_DAHLIN",  # 78
     30: "valhalla_pass:NHL_DALLAS_96_RANTANEN",  # 80, the card of the season
 }
+POLAR_PASS_CARDS = {
+    1: "make_darkside:NHL_VEGAS_9_EICHEL",
+    12: "make_darkside:NHL_MINNESOTA_97_KAPRIZOV",
+    30: "make_darkside:NHL_WASHINGTON_8_OVECHKIN",
+}
+POLAR_FREE = {
+    1: ("lineup_xp", 500),
+    5: ("pack", "pick74"),
+    10: ("lineup_xp", 750),
+    15: ("pack", "pick74"),
+    20: ("lineup_xp", 1000),
+    25: ("pack", "pick75"),
+    30: ("pack", "pick75"),
+}
 VALHALLA_PLUS_TOTW = (2, 8, 16, 22)
 VALHALLA_PLUS_PICKS = (4, 6, 10, 14, 18, 20, 24, 26, 28)  # a card up to 75
 VALHALLA_FREE = {  # free track, the rest of the levels: 150 coins
@@ -265,6 +287,8 @@ FORGE_ITEMS: dict[str, tuple[str, int, int | None, int, str, object]] = {
 
 def pass_plus_cards(season: str) -> dict[int, str]:
     """Exclusive cards of the paid track by level."""
+    if season == "s3":
+        return POLAR_PASS_CARDS
     return VALHALLA_PASS_CARDS if season == "s2" else PASS_PLUS_CARDS
 
 
@@ -282,6 +306,18 @@ def current_pass_cards(now: datetime | None = None) -> list[str]:
 
 def pass_rewards(track: str, level: int, season: str = "s1") -> list[tuple[str, object]]:
     """Every reward of a pass level of a season (bonus levels are > PASS_MAX_LEVEL)."""
+    if season == "s3":
+        if level > PASS_MAX_LEVEL:
+            return []
+        if track == "free":
+            return [POLAR_FREE.get(level, ("coins", 200))]
+        if level in POLAR_PASS_CARDS:
+            return [("template", (POLAR_PASS_CARDS[level], 0))]
+        if level in (5, 15, 25):
+            return [("pack", "pick75")]
+        if level in (10, 20):
+            return [("lineup_xp", 1000)]
+        return [("lineup_xp", 300)]
     rules = PASS_RULES.get(season)
     if rules is None:
         return [pass_reward(track, level)] if level <= PASS_MAX_LEVEL else []
@@ -419,7 +455,14 @@ TRADE_LOCKED_UNTIL: dict[str, str] = {
     "haunted_ice_legend": HALLOWEEN_EVENT_END,
 }
 # Card rewards from these collections never repeat a card the player already has.
-NO_DUPLICATE_COLLECTIONS = ("haunted_ice", "valhalla", "elite_pick")
+NO_DUPLICATE_COLLECTIONS = (
+    "haunted_ice",
+    "valhalla",
+    "elite_pick",
+    "make_darkside",
+    "make_iceos",
+    "make_snowglobe",
+)
 
 # --- Referral pass: rewards for friends who joined by your link and played ------------------
 # A friend counts after REFERRAL_QUALIFY_MATCHES rewarded ranked matches (friendlies do not
@@ -1594,7 +1637,11 @@ ALBUM_COLLECTIONS: tuple[str, ...] = (
     "valhalla_pass",
     "pass_plus",
     "nhl_make",
+    "make_darkside",
+    "make_iceos",
+    "make_snowglobe",
 )
+ALBUM_OPTIONAL_PAGES = frozenset({"col:pass_plus", "col:valhalla_pass", "col:make_darkside"})
 ALBUM_CLUB_REWARD: tuple[str, object] = ("coins", 300)  # one club page (6 usual cards)
 ALBUM_LEAGUE_REWARD: tuple[str, object] = ("pack", "pick74")  # every club of a league
 ALBUM_COLLECTION_COINS_PER_CARD = 150  # a collection page: coins by its size, within the bounds
@@ -1628,18 +1675,42 @@ CLAN_MIN_POINTS = 15  # a member's own points in the season to get the clan's re
 CLAN_POINTS = {(True, True): 3, (False, True): 1, (True, False): 1, (False, False): 0}
 # (code, title, start, end) in UTC; the end is the moment of the results
 CLAN_SEASONS: tuple[tuple[str, str, str, str], ...] = (
-    ("ny27", "Новогодний кубок кланов", "2026-12-31T21:00:00+00:00", "2027-01-31T21:00:00+00:00"),
+    ("ny27", "Новогодний кубок кланов", NEW_YEAR_RELEASE, "2027-01-11T21:00:00+00:00"),
 )
 # Clans and «Альбом» come out with the New Year update: until then every screen, command, button
 # and link of theirs says when they open (the code is in production, hidden).
-NEW_YEAR_RELEASE = "2026-12-31T21:00:00+00:00"  # 01.01 00:00 MSK
 CLANS_OPEN_AT = NEW_YEAR_RELEASE
 ALBUM_OPEN_AT = NEW_YEAR_RELEASE
 # (first place, last place, rewards of every counted member)
 CLAN_PRIZES: tuple[tuple[int, int, tuple[tuple[str, object], ...]], ...] = (
-    (1, 1, (("coins", 5000), ("card", "totw"), ("plus", 7))),
-    (2, 3, (("coins", 3000), ("pack", "pick75"))),
-    (4, 10, (("coins", 1500), ("pack", "pick74"))),
+    (
+        1,
+        1,
+        (
+            ("coins", 5000),
+            ("card", "totw"),
+            ("plus", 7),
+            ("template", ("elite:NHL_TAMPA_BAY_77_HEDMAN_CLAN_2027", 0)),
+        ),
+    ),
+    (
+        2,
+        3,
+        (
+            ("coins", 3000),
+            ("pack", "pick75"),
+            ("template", ("elite:NHL_NEW_JERSEY_63_BRATT_CLAN_2027", 0)),
+        ),
+    ),
+    (
+        4,
+        10,
+        (
+            ("coins", 1500),
+            ("pack", "pick74"),
+            ("template", ("elite:KHL_AVANGARD_22_POTURALSKI_CLAN_2027", 0)),
+        ),
+    ),
 )
 # every other clan with at least CLAN_SEASON_MIN_SCORE points: a small reward to its counted members
 CLAN_SEASON_MIN_SCORE = 150
